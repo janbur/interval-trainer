@@ -86,7 +86,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
 <section id="v-home">
  <div class="hero"><div class="in">
   <h1>Interval Trainer</h1>
-  <p class="greet">dostęp testowy z pozdrowieniami dla Piotra 😊</p>
+  <p class="greet">wersja testowa z pozdrowieniami dla Piotra 😊</p>
   <p class="lead" data-t="landLead"></p>
   <a class="cta" href="#trainer"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg><span data-t="landCta"></span></a>
   <ol class="steps">
@@ -95,7 +95,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.7.3 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.8 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -121,18 +121,26 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
 #viz.show{display:flex}
 #vc{width:100%;flex:1;min-height:0;display:block;border-radius:20px;background:var(--sunk)}
 #vread{font-variant-numeric:tabular-nums;font-size:.84rem;line-height:1.3}
+.rsteps{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex:none}
+.rsteps li{flex:1;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--sunk);color:var(--muted);font-size:.82rem;font-weight:700}
+.rsteps b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--ink);font-size:.72rem;flex:none}
+.rsteps li.on{background:var(--accent);color:var(--on-accent)}
+.rsteps li.on b{background:var(--on-accent);color:var(--accent)}
+.rsteps li.ok b{background:var(--ok);color:#fff}
+#rGive{font-weight:700}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:none;padding-top:2px}
 .ctrl .btn.primary{font-size:1.05rem;padding:0 26px;min-height:52px}
 .stats{margin-inline-start:auto;display:flex;gap:16px;color:var(--muted);font-size:.84rem}
 .stats span{display:flex;align-items:center;gap:4px}
 .stats b{color:var(--ink);font-size:1.1rem;font-variant-numeric:tabular-nums}
-@media(max-width:560px){.ctrl .btn:not(.primary) span{display:none}.ctrl .btn:not(.primary){padding:0 15px}.stats{margin-inline-start:0;width:100%;justify-content:space-between}}
+@media(max-width:560px){.ctrl .btn:not(.primary):not(#rGive):not(#rAgain) span{display:none}.ctrl .btn:not(.primary){padding:0 15px}.stats{margin-inline-start:0;width:100%;justify-content:space-between}}
 </style>
 <section id="v-trainer" hidden>
  <div class="tbar">
   <div class="tgt"><span id="tName">—</span><span id="tSub"></span></div>
   <button class="icon" id="resetBtn" data-ta="resetSession"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
  </div>
+ <ol class="rsteps" id="rSteps" hidden><li data-s="low"><b>1</b><span data-t="rStep1"></span></li><li data-s="high"><b>2</b><span data-t="rStep2"></span></li><li data-s="done"><b>3</b><span data-t="rStep3"></span></li></ol>
  <div id="staffWrap" dir="ltr"><div id="staff" aria-hidden="true"></div></div>
  <div id="status" role="status" aria-live="polite"></div>
  <div class="meter" aria-hidden="true" dir="ltr"><div class="zone" id="zone"></div><div class="mid"></div><div class="needle" id="needle"></div><div class="lab"><span data-t="low"></span><span data-t="high"></span></div></div>
@@ -142,6 +150,8 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
   <button class="btn primary" id="play" data-t="start"></button>
   <button class="btn" id="listen" disabled data-ta="listen"><svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="listen"></span></button>
   <button class="btn" id="skip" disabled data-ta="skip"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><span id="skipT" data-t="skip"></span></button>
+  <button class="btn" id="rGive" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="rGiveT"></span></button>
+  <button class="btn" id="rAgain" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span data-t="rAgain"></span></button>
   <button class="btn primary" id="useRange" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span data-t="rUse"></span></button>
   <div class="stats">
    <span><svg class="i" viewBox="0 0 24 24" style="color:var(--ok)"><path d="M5 12l5 5 9-10"/></svg><b id="sOk">0</b></span>
@@ -795,6 +805,23 @@ Object.entries({
  };
  for (const l in V) K.forEach((k, i) => I18N[l][k] = V[l][i]);
 })();
+(() => {
+ const K = ['rStep1', 'rStep2', 'rStep3', 'rLowInstr', 'rHighInstr', 'rStopLow', 'rStopHigh', 'rReached', 'rAgain', 'rHint'];
+ const V = {
+  en: ['Lowest', 'Highest', 'Result', 'Sing back the note you hear. Each time you hit it, the next one is a semitone lower.', 'Sing back the note you hear. Each time you hit it, the next one is a semitone higher.', 'That\'s my lowest', 'That\'s my highest', 'Reached: {note}', 'Repeat test', 'Guided test: the app plays notes going down, then up, and you sing them back until it gets too hard. Then save the result as your range.'],
+  pl: ['Najniższy', 'Najwyższy', 'Wynik', 'Powtórz dźwięk, który słyszysz. Po każdym trafieniu kolejny będzie o półton niżej.', 'Powtórz dźwięk, który słyszysz. Po każdym trafieniu kolejny będzie o półton wyżej.', 'To mój najniższy', 'To mój najwyższy', 'Osiągnięto: {note}', 'Powtórz test', 'Test z przewodnikiem: aplikacja gra coraz niższe, a potem coraz wyższe dźwięki, a Ty je powtarzasz, dopóki dajesz radę. Wynik zapiszesz jako swój zakres.'],
+  es: ['Más grave', 'Más aguda', 'Resultado', 'Repite la nota que oyes. Cada vez que aciertes, la siguiente será un semitono más grave.', 'Repite la nota que oyes. Cada vez que aciertes, la siguiente será un semitono más aguda.', 'Es mi nota más grave', 'Es mi nota más aguda', 'Alcanzado: {note}', 'Repetir prueba', 'Prueba guiada: la app toca notas cada vez más graves y luego más agudas, y tú las repites hasta que te cueste. Luego guardas el resultado como tu registro.'],
+  fr: ['Plus grave', 'Plus aiguë', 'Résultat', 'Répétez la note entendue. À chaque réussite, la suivante descend d\'un demi-ton.', 'Répétez la note entendue. À chaque réussite, la suivante monte d\'un demi-ton.', 'C\'est ma plus grave', 'C\'est ma plus aiguë', 'Atteint : {note}', 'Refaire le test', 'Test guidé : l\'appli joue des notes de plus en plus graves puis aiguës, et vous les répétez tant que vous pouvez. Enregistrez ensuite le résultat comme votre tessiture.'],
+  pt: ['Mais grave', 'Mais aguda', 'Resultado', 'Repita a nota que ouvir. A cada acerto, a próxima fica um semitom mais grave.', 'Repita a nota que ouvir. A cada acerto, a próxima fica um semitom mais aguda.', 'Esta é a minha mais grave', 'Esta é a minha mais aguda', 'Alcançado: {note}', 'Repetir teste', 'Teste guiado: o app toca notas cada vez mais graves e depois mais agudas, e você as repete enquanto conseguir. Depois salve o resultado como sua extensão.'],
+  id: ['Terendah', 'Tertinggi', 'Hasil', 'Ulangi nada yang kamu dengar. Setiap kali tepat, nada berikutnya turun setengah nada.', 'Ulangi nada yang kamu dengar. Setiap kali tepat, nada berikutnya naik setengah nada.', 'Ini nada terendah saya', 'Ini nada tertinggi saya', 'Tercapai: {note}', 'Ulangi tes', 'Tes terpandu: aplikasi memainkan nada yang makin rendah lalu makin tinggi, dan kamu mengulanginya selama masih bisa. Lalu simpan hasilnya sebagai rentangmu.'],
+  zh: ['最低音', '最高音', '结果', '跟唱你听到的音。每唱准一次，下一个音降低半音。', '跟唱你听到的音。每唱准一次，下一个音升高半音。', '这是我的最低音', '这是我的最高音', '已达到：{note}', '重新测试', '引导测试：应用依次播放越来越低、再越来越高的音，你跟着唱，直到唱不了为止。然后把结果保存为你的音域。'],
+  hi: ['सबसे नीचा', 'सबसे ऊँचा', 'नतीजा', 'जो सुर सुनें उसे दोहराएँ। हर बार सही होने पर अगला सुर आधा स्वर नीचे होगा।', 'जो सुर सुनें उसे दोहराएँ। हर बार सही होने पर अगला सुर आधा स्वर ऊँचा होगा।', 'यह मेरा सबसे नीचा है', 'यह मेरा सबसे ऊँचा है', 'पहुँचे: {note}', 'टेस्ट दोहराएँ', 'निर्देशित टेस्ट: ऐप पहले नीचे और फिर ऊँचे होते सुर बजाता है, और आप उन्हें तब तक दोहराते हैं जब तक संभव हो। फिर नतीजा अपनी रेंज के रूप में सहेजें।'],
+  bn: ['সবচেয়ে নিচু', 'সবচেয়ে উঁচু', 'ফলাফল', 'যে সুর শুনছেন তা পুনরাবৃত্তি করুন। প্রতিবার ঠিক হলে পরেরটি অর্ধস্বর নিচে হবে।', 'যে সুর শুনছেন তা পুনরাবৃত্তি করুন। প্রতিবার ঠিক হলে পরেরটি অর্ধস্বর উঁচুতে হবে।', 'এটাই আমার সবচেয়ে নিচু', 'এটাই আমার সবচেয়ে উঁচু', 'পৌঁছেছেন: {note}', 'আবার পরীক্ষা', 'নির্দেশিত পরীক্ষা: অ্যাপ ক্রমশ নিচু ও পরে উঁচু সুর বাজায়, আর আপনি যতক্ষণ পারেন সেগুলো পুনরাবৃত্তি করেন। তারপর ফলাফল আপনার পরিসর হিসেবে সংরক্ষণ করুন।'],
+  ar: ['الأخفض', 'الأعلى', 'النتيجة', 'كرّر النغمة التي تسمعها. كلما أصبت، تنخفض التالية نصف تون.', 'كرّر النغمة التي تسمعها. كلما أصبت، ترتفع التالية نصف تون.', 'هذه أخفض نغمة لي', 'هذه أعلى نغمة لي', 'وصلت إلى: {note}', 'أعد الاختبار', 'اختبار موجَّه: يعزف التطبيق نغمات تنخفض ثم ترتفع، وتكرّرها ما دمت قادرًا. ثم احفظ النتيجة كمداك الصوتي.'],
+  ur: ['سب سے نیچا', 'سب سے اونچا', 'نتیجہ', 'جو سُر سنیں اسے دہرائیں۔ ہر بار درست ہونے پر اگلا سُر آدھا سُر نیچے ہوگا۔', 'جو سُر سنیں اسے دہرائیں۔ ہر بار درست ہونے پر اگلا سُر آدھا سُر اونچا ہوگا۔', 'یہ میرا سب سے نیچا ہے', 'یہ میرا سب سے اونچا ہے', 'پہنچ گئے: {note}', 'ٹیسٹ دہرائیں', 'رہنمائی والا ٹیسٹ: ایپ پہلے نیچے اور پھر اونچے سُر بجاتی ہے، اور آپ جب تک ممکن ہو انہیں دہراتے ہیں۔ پھر نتیجہ اپنی رینج کے طور پر محفوظ کریں۔']
+ };
+ for (const l in V) K.forEach((k, i) => I18N[l][k] = V[l][i]);
+})();
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
@@ -1047,8 +1074,10 @@ function staffVoice() {
   return clefFor(ms.length ? ms.reduce((a, b) => a + b) / ms.length : 60);
 }
 function startNote() {
-  const v = V(), lo = v.lo + 3, hi = v.hi - 5, nat = [];
+  const v = V(), nat = [];
+  let lo = v.lo + 3, hi = v.hi - 5; if (hi < lo) { lo = v.lo; hi = v.hi; }
   for (let m = lo; m <= hi; m++) if (NAT.includes(m % 12)) nat.push(m);
+  if (!nat.length) nat.push(Math.round((v.lo + v.hi) / 2));
   fresh = true;
   return simple(rnd(nat));
 }
@@ -1091,7 +1120,7 @@ function nextSc() {
 }
 function restartSeq() {
   prev = null; target = null; buildScale(); updateDrone(); $('useRange').hidden = true; syncTrainerBtns();
-  if (cfg.mode === 'range') { if (running) rangeStart(); else { rPhase = null; drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); } return; }
+  if (cfg.mode === 'range') { if (running) rangeStart(); else { rPhase = null; drawStaff(); $('tName').textContent = '—'; rangeShow(); setStatus('', ''); } return; }
   if (running) advance(); else { drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); }
 }
 function advance() {
@@ -1355,7 +1384,7 @@ function refreshTexts() {
   $('helpList').innerHTML = t('helpList').map(x => `<li>${esc(x)}</li>`).join('');
   $('play').textContent = running ? t('stop') : t('start');
   buildSetup();
-  if (cfg.mode === 'range' && rPhase) rangeShow(); else if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
+  if (cfg.mode === 'range') rangeShow(); else if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
   if (!running) { $('sung').textContent = t('micOff'); $('status').textContent = ''; }
   drawStaff();
 }
@@ -1363,7 +1392,7 @@ function refreshTexts() {
 /* ---------- Wire up ---------- */
 $('play').onclick = () => running ? stop() : start();
 $('listen').onclick = () => target && playTone(hz(target.m), 1.2);
-$('skip').onclick = () => { if (!running) return; if (cfg.mode === 'range') return rangeNext(); stats.streak = 0; updStats(); advance(); };
+$('skip').onclick = () => { if (!running || cfg.mode === 'range') return; stats.streak = 0; updStats(); advance(); };
 $('useRange').onclick = () => {
   if (rLow === null || rHigh === null) return;
   cfg.voice = 'custom'; cfg.clo = rLow; cfg.chi = Math.max(rHigh, rLow + 7); cfg.mode = 'iv'; save(CKEY, cfg);
@@ -1374,24 +1403,33 @@ document.querySelectorAll('.stp').forEach(b => b.onclick = () => {
   if (b.dataset.k === 'clo') cfg.clo = Math.max(28, Math.min(cfg.chi - 7, cfg.clo + d)); else cfg.chi = Math.max(cfg.clo + 7, Math.min(96, cfg.chi + d));
   save(CKEY, cfg); buildSetup(); restartSeq();
 });
-/* ---------- Range test ("My range" mode) ---------- */
-let rPhase = null, rLow = null, rHigh = null;
+/* ---------- Guided range test ("My range" mode) ----------
+   Step 1: the app plays a note from the middle of the voice; each note sung back correctly moves the next one a semitone lower.
+   Step 2: the same upwards. The user ends each step with a clear button. Step 3: result, save as custom range. */
+let rPhase = null, rLow = null, rHigh = null, rCur = null, rStartM = 60, rBusy = false;
 function syncTrainerBtns() {
-  const rng = cfg.mode === 'range';
-  $('listen').hidden = rng; $('skipT').textContent = rng ? t('next') : t('skip');
-  $('skip').disabled = !running || (rng && (rPhase === 'done' || (rPhase === 'low' && rLow === null) || (rPhase === 'high' && rHigh === null)));
+  const rng = cfg.mode === 'range', act = rng && running && (rPhase === 'low' || rPhase === 'high');
+  $('skip').hidden = rng;
+  $('listen').hidden = rng && !act;
+  $('rGive').hidden = !act; $('rGiveT').textContent = rPhase === 'high' ? t('rStopHigh') : t('rStopLow');
+  $('rAgain').hidden = !(rng && rPhase === 'done');
+  $('useRange').hidden = !(rng && rPhase === 'done');
+  $('rSteps').hidden = !rng;
+  const ord = ['low', 'high', 'done'], k = ord.indexOf(rPhase);
+  document.querySelectorAll('#rSteps li').forEach((li, i) => { li.classList.toggle('on', i === k); li.classList.toggle('ok', k > i); });
+  $('skip').disabled = !running;
 }
 function rangeShow() {
   if (rPhase === 'low' || rPhase === 'high') {
-    $('tSub').textContent = rPhase === 'low' ? t('rLow') : t('rHigh');
+    $('tName').textContent = label(simple(rCur));
+    $('tSub').textContent = rPhase === 'low' ? t('rLowInstr') : t('rHighInstr');
     const v = rPhase === 'low' ? rLow : rHigh;
-    $('tName').textContent = v === null ? '—' : label(simple(v));
-    setStatus(v === null ? '' : t(rPhase === 'low' ? 'rLowest' : 'rHighest', { note: iso(label(simple(v))) }), '');
+    if (!rBusy) setStatus(v === null ? t('sing') : t('rReached', { note: iso(label(simple(v))) }), '');
   } else if (rPhase === 'done') {
     const lo = simple(rLow), hi = simple(rHigh);
     $('tName').textContent = label(lo) + '–' + label(hi); $('tSub').textContent = '';
     setStatus(t('rResult', { lo: iso(label(lo)), hi: iso(label(hi)), voice: vName(closestVoice(rLow, rHigh)) }), 'ok');
-  }
+  } else { $('tSub').textContent = t('rHint'); }
   syncTrainerBtns();
 }
 function closestVoice(lo, hi) {
@@ -1399,25 +1437,48 @@ function closestVoice(lo, hi) {
   for (const [k, v] of Object.entries(VOICES)) { const s = Math.min(hi, v.hi) - Math.max(lo, v.lo) - 0.5 * Math.abs((lo + hi) / 2 - (v.lo + v.hi) / 2); if (s > bs) { bs = s; best = k; } }
   return best;
 }
+function rangeTarget() {
+  prev = null; target = simple(rCur); win.length = 0; noteState = 'range'; $('staffWrap').className = '';
+  rangeShow(); drawStaff();
+  setTimeout(() => { if (running && cfg.mode === 'range' && (rPhase === 'low' || rPhase === 'high')) playTone(hz(rCur), 1.0); }, 200);
+}
 function rangeStart() {
-  rPhase = 'low'; rLow = rHigh = null; prev = null; target = null; noteState = 'range'; win.length = 0;
-  $('useRange').hidden = true; $('staffWrap').className = ''; showViz(false); rangeShow(); drawStaff();
+  const v = V(); rStartM = Math.round((v.lo + v.hi) / 2);
+  rPhase = 'low'; rLow = rHigh = null; rCur = rStartM; rBusy = false; showViz(false); rangeTarget();
 }
 function rangeTick(now) {
-  if (rPhase !== 'low' && rPhase !== 'high') return;
+  if ((rPhase !== 'low' && rPhase !== 'high') || rBusy) return;
   if (cur) { win.push(cur); lastV = now; } else if (now - lastV > 160) win.length = 0;
   while (win.length && win[0].t < now - cfg.hold) win.shift();
   if (!win.length || now - win[0].t < cfg.hold - 70) return;
   const ms = win.map(p => p.m).sort((a, b) => a - b), n = ms.length;
   if (ms[Math.floor(n * 0.85)] - ms[Math.floor(n * 0.15)] > 0.6) return;
-  const v = Math.round(ms[n >> 1]);
-  if (rPhase === 'low' && (rLow === null || v < rLow)) { rLow = v; prev = null; target = simple(v); rangeShow(); drawStaff(); }
-  if (rPhase === 'high' && (rHigh === null || v > rHigh)) { rHigh = v; prev = simple(rLow); target = simple(v); rangeShow(); drawStaff(); }
+  const c = (ms[n >> 1] - rCur) * 100;
+  if (Math.abs(c) <= Math.max(cfg.tol, 50)) {
+    rBusy = true; if (rPhase === 'low') rLow = rCur; else rHigh = rCur;
+    $('staffWrap').className = 'ok'; drawStaff(); setStatus(t('good'), 'ok');
+    setTimeout(() => {
+      rBusy = false; if (!running || cfg.mode !== 'range') return;
+      const nx = rPhase === 'low' ? rCur - 1 : rCur + 1;
+      if (nx < 33 || nx > 88) return rangeGive();
+      rCur = nx; rangeTarget();
+    }, 550);
+  } else {
+    const ns = Math.round(Math.abs(c) / 100);
+    setStatus(t('wrongMsg', { dir: c < 0 ? t('tooLow') : t('tooHigh'), amt: ns >= 1 ? semis(ns) : iso(Math.round(Math.abs(c)) + ' ¢'), note: iso(label(simple(Math.round(ms[n >> 1])))) }), 'bad');
+  }
 }
-function rangeNext() {
-  if (rPhase === 'low' && rLow !== null) { rPhase = 'high'; win.length = 0; rangeShow(); }
-  else if (rPhase === 'high' && rHigh !== null) { rPhase = 'done'; prev = simple(rLow); target = simple(rHigh); $('useRange').hidden = false; rangeShow(); drawStaff(); }
+function rangeGive() {
+  rBusy = false;
+  if (rPhase === 'low') { if (rLow === null) rLow = rStartM; rPhase = 'high'; rCur = rStartM + 1; rangeTarget(); }
+  else if (rPhase === 'high') {
+    if (rHigh === null) rHigh = Math.max(rStartM, rLow);
+    rPhase = 'done'; prev = simple(rLow); target = simple(rHigh); noteState = 'range'; $('staffWrap').className = '';
+    rangeShow(); drawStaff();
+  }
 }
+$('rGive').onclick = rangeGive;
+$('rAgain').onclick = () => { if (running) rangeStart(); };
 $('helpBtn').onclick = () => $('help').showModal();
 let scope = 'ex';
 function showPane(p) { scope = p; ['ex', 'score', 'app'].forEach(x => $('pane-' + x).hidden = x !== p); document.querySelectorAll('.stabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pane === p))); closeList(); }
