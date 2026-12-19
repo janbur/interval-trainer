@@ -113,7 +113,7 @@ footer{padding:12px max(4vw,16px) 14px;color:var(--muted);font-size:.85rem;borde
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span><b>3.</b><span data-t="how3"></span></span></li>
   </ol>
  </div></div>
- <footer><span><span class="badge">Prototype v0.3.1 · 2026-12</span><span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span><span class="badge">Prototype v0.3.2 · 2026-12</span><span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -999,17 +999,19 @@ async function start() {
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     await ac.resume();
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    stream = await navigator.mediaDevices.getUserMedia(MIC_OPTS);
   } catch (e) {
     let st = ''; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch {}
     const inApp = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent) || location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
     setStatus(e.name !== 'NotAllowedError' ? t('errMic', { e: e.name }) : st === 'denied' ? t('errBlocked') : inApp ? t('errInApp') : t('errDenied'), 'bad');
     return;
   }
-  const src = ac.createMediaStreamSource(stream), hp = ac.createBiquadFilter();
-  hp.type = 'highpass'; hp.frequency.value = 55;
-  an = ac.createAnalyser(); an.fftSize = 2048; anS = ac.createAnalyser(); anS.fftSize = 8192; anS.smoothingTimeConstant = 0.55;
-  src.connect(hp); hp.connect(an); hp.connect(anS);
+  if (!micIn) {
+    micIn = ac.createBiquadFilter(); micIn.type = 'highpass'; micIn.frequency.value = 55;
+    an = ac.createAnalyser(); an.fftSize = 2048; anS = ac.createAnalyser(); anS.fftSize = 8192; anS.smoothingTimeConstant = 0.55;
+    micIn.connect(an); micIn.connect(anS);
+  }
+  ac.createMediaStreamSource(stream).connect(micIn);
   buf = new Float32Array(an.fftSize); spec = new Float32Array(anS.frequencyBinCount);
   running = true; $('play').textContent = t('stop'); $('listen').disabled = $('skip').disabled = false;
   buildScale(); updateDrone();
@@ -1042,15 +1044,38 @@ function stop() {
   $('sung').textContent = t('micOff'); $('needle').style.opacity = 0;
   setStatus(t('stopped'), '');
 }
+let micIn = null, reopening = false, reopenTimer = 0;
+/* Phones (e.g. Pixel) treat sound played while the microphone is open as echo and garble it.
+   On mobile the mic is released for the length of the note and reopened right after. */
+const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const MIC_OPTS = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
+async function reopenMic() {
+  if (!running || stream || reopening) return;
+  reopening = true;
+  try { stream = await navigator.mediaDevices.getUserMedia(MIC_OPTS); if (!running) { stream.getTracks().forEach(x => x.stop()); stream = null; } else ac.createMediaStreamSource(stream).connect(micIn); }
+  catch (e) { setStatus(t('errMic', { e: e.name }), 'bad'); }
+  reopening = false;
+}
 let wave = null;
 function playTone(f, dur) {
   if (!ac) return;
+  if (MOBILE && running) {
+    if (stream) { stream.getTracks().forEach(x => x.stop()); stream = null; }
+    clearTimeout(reopenTimer);
+    pausedUntil = performance.now() + dur * 1000 + 900; win.length = 0;
+    setTimeout(() => synth(f, dur), 250);
+    reopenTimer = setTimeout(reopenMic, 250 + dur * 1000 + 150);
+    return;
+  }
+  synth(f, dur);
+}
+function synth(f, dur) {
   if (!wave) wave = ac.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.45, 0.25, 0.12, 0.06]));
-  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + 0.03;
   o.setPeriodicWave(wave); o.frequency.value = f;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.04); g.gain.setValueAtTime(0.28, t + dur - 0.15); g.gain.linearRampToValueAtTime(0, t + dur);
   o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
-  pausedUntil = performance.now() + dur * 1000 + 300; win.length = 0;
+  pausedUntil = Math.max(pausedUntil, performance.now() + dur * 1000 + 300); win.length = 0;
 }
 let droneM = [];
 function updateDrone() {
@@ -1247,7 +1272,7 @@ const sro = new ResizeObserver(() => drawStaff()); sro.observe($('staffWrap'));
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
 
 lang = pickLang(); refreshColors(); applyUI(); refreshTexts(); buildScale(); route();
-window.__app = { get target() { return target; }, get stats() { return stats; }, get gate() { return gate; }, PD, hist, setTarget(m) { target = simple(m); noteState = 'listen'; win.length = 0; latch = null; drawStaff(); } };
+window.__app = { get mic() { return !!stream; }, get target() { return target; }, get stats() { return stats; }, get gate() { return gate; }, PD, hist, setTarget(m) { target = simple(m); noteState = 'listen'; win.length = 0; latch = null; drawStaff(); } };
 }
 
 </script>
