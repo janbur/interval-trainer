@@ -95,7 +95,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.9 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.9.1 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -837,6 +837,22 @@ Object.entries({
  for (const l in V) ['octNot', 'octPl', 'octSci', 'octFr'].forEach((k, i) => I18N[l][k] = V[l][i]);
 })();
 I18N.pl.standard = 'Normalny';
+(() => {
+ const V = {
+  en: ['Sing as low as you can and hold the note. You can slide down step by step — the app keeps your lowest steady note.', 'Now sing as high as you can and hold the note. You can slide up step by step — the app keeps your highest steady note.', 'Sing your lowest note, then your highest. The app records both and can save the result as your range.'],
+  pl: ['Zaśpiewaj jak najniższy dźwięk i przytrzymaj go. Możesz schodzić stopniowo w dół — aplikacja zapamięta najniższy utrzymany dźwięk.', 'Teraz zaśpiewaj jak najwyższy dźwięk i przytrzymaj go. Możesz wchodzić stopniowo w górę — aplikacja zapamięta najwyższy utrzymany dźwięk.', 'Zaśpiewaj swój najniższy, a potem najwyższy dźwięk. Aplikacja zapamięta oba i może zapisać wynik jako Twój zakres.'],
+  es: ['Canta lo más grave que puedas y mantén la nota. Puedes bajar poco a poco: la app guarda tu nota estable más grave.', 'Ahora canta lo más agudo que puedas y mantén la nota. Puedes subir poco a poco: la app guarda tu nota estable más aguda.', 'Canta tu nota más grave y luego la más aguda. La app registra ambas y puede guardar el resultado como tu registro.'],
+  fr: ['Chantez le plus grave possible et tenez la note. Descendez progressivement : l\'appli retient votre note tenue la plus grave.', 'Chantez maintenant le plus aigu possible et tenez la note. Montez progressivement : l\'appli retient votre note tenue la plus aiguë.', 'Chantez votre note la plus grave, puis la plus aiguë. L\'appli retient les deux et peut enregistrer le résultat comme votre tessiture.'],
+  pt: ['Cante o mais grave que conseguir e sustente a nota. Pode descer aos poucos: o app guarda sua nota estável mais grave.', 'Agora cante o mais agudo que conseguir e sustente a nota. Pode subir aos poucos: o app guarda sua nota estável mais aguda.', 'Cante sua nota mais grave e depois a mais aguda. O app registra as duas e pode salvar o resultado como sua extensão.'],
+  id: ['Nyanyikan nada serendah mungkin dan tahan. Kamu bisa turun bertahap — aplikasi menyimpan nada stabil terendahmu.', 'Sekarang nyanyikan nada setinggi mungkin dan tahan. Kamu bisa naik bertahap — aplikasi menyimpan nada stabil tertinggimu.', 'Nyanyikan nada terendahmu, lalu tertinggi. Aplikasi mencatat keduanya dan dapat menyimpan hasilnya sebagai rentangmu.'],
+  zh: ['尽量唱出最低的音并保持。可以一步步往下唱——应用会记录你唱稳的最低音。', '现在尽量唱出最高的音并保持。可以一步步往上唱——应用会记录你唱稳的最高音。', '先唱你的最低音，再唱最高音。应用会记录两者，并可把结果保存为你的音域。'],
+  hi: ['जितना नीचा हो सके उतना सुर गाएँ और रोकें। धीरे-धीरे नीचे जा सकते हैं — ऐप आपका सबसे नीचा स्थिर सुर याद रखेगा।', 'अब जितना ऊँचा हो सके उतना सुर गाएँ और रोकें। धीरे-धीरे ऊपर जा सकते हैं — ऐप आपका सबसे ऊँचा स्थिर सुर याद रखेगा।', 'पहले अपना सबसे नीचा, फिर सबसे ऊँचा सुर गाएँ। ऐप दोनों दर्ज करता है और नतीजा आपकी रेंज के रूप में सहेज सकता है।'],
+  bn: ['যত নিচু পারেন সুর গান এবং ধরে রাখুন। ধাপে ধাপে নামতে পারেন — অ্যাপ আপনার সবচেয়ে নিচু স্থির সুর মনে রাখবে।', 'এবার যত উঁচু পারেন সুর গান এবং ধরে রাখুন। ধাপে ধাপে উঠতে পারেন — অ্যাপ আপনার সবচেয়ে উঁচু স্থির সুর মনে রাখবে।', 'আপনার সবচেয়ে নিচু, তারপর সবচেয়ে উঁচু সুর গান। অ্যাপ দুটোই লিখে রাখে এবং ফলাফল আপনার পরিসর হিসেবে সংরক্ষণ করতে পারে।'],
+  ar: ['غنِّ أخفض نغمة تستطيعها وأطِلها. يمكنك النزول تدريجيًا — يحفظ التطبيق أخفض نغمة ثابتة.', 'الآن غنِّ أعلى نغمة تستطيعها وأطِلها. يمكنك الصعود تدريجيًا — يحفظ التطبيق أعلى نغمة ثابتة.', 'غنِّ أخفض نغمة لديك ثم أعلاها. يسجّل التطبيق الاثنتين ويمكنه حفظ النتيجة كمداك الصوتي.'],
+  ur: ['جتنا نیچا ہو سکے سُر گائیں اور روکے رکھیں۔ آہستہ آہستہ نیچے جا سکتے ہیں — ایپ آپ کا سب سے نیچا مستحکم سُر یاد رکھے گی۔', 'اب جتنا اونچا ہو سکے سُر گائیں اور روکے رکھیں۔ آہستہ آہستہ اوپر جا سکتے ہیں — ایپ آپ کا سب سے اونچا مستحکم سُر یاد رکھے گی۔', 'پہلے اپنا سب سے نیچا، پھر سب سے اونچا سُر گائیں۔ ایپ دونوں درج کرتی ہے اور نتیجہ آپ کی رینج کے طور پر محفوظ کر سکتی ہے۔']
+ };
+ for (const l in V) ['rFreeLow', 'rFreeHigh', 'rHint'].forEach((k, i) => I18N[l][k] = V[l][i]);
+})();
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
@@ -1433,15 +1449,16 @@ document.querySelectorAll('.stp').forEach(b => b.onclick = () => {
   if (b.dataset.k === 'clo') cfg.clo = Math.max(28, Math.min(cfg.chi - 7, cfg.clo + d)); else cfg.chi = Math.max(cfg.clo + 7, Math.min(96, cfg.chi + d));
   save(CKEY, cfg); buildSetup(); restartSeq();
 });
-/* ---------- Guided range test ("My range" mode) ----------
-   Step 1: the app plays a note from the middle of the voice; each note sung back correctly moves the next one a semitone lower.
-   Step 2: the same upwards. The user ends each step with a clear button. Step 3: result, save as custom range. */
-let rPhase = null, rLow = null, rHigh = null, rCur = null, rStartM = 60, rBusy = false;
+/* ---------- Range test ("My range" mode) ----------
+   Step 1: the user sings as low as possible; the app keeps the lowest steady note. Step 2: the same upwards.
+   Each step ends with a clear button. Step 3: result, closest voice, save as custom range. */
+let rPhase = null, rLow = null, rHigh = null;
 function syncTrainerBtns() {
   const rng = cfg.mode === 'range', act = rng && running && (rPhase === 'low' || rPhase === 'high');
   $('skip').hidden = rng;
-  $('listen').hidden = rng && !act;
+  $('listen').hidden = rng;
   $('rGive').hidden = !act; $('rGiveT').textContent = rPhase === 'high' ? t('rStopHigh') : t('rStopLow');
+  $('rGive').disabled = act && (rPhase === 'low' ? rLow === null : rHigh === null);
   $('rAgain').hidden = !(rng && rPhase === 'done');
   $('useRange').hidden = !(rng && rPhase === 'done');
   $('rSteps').hidden = !rng;
@@ -1451,10 +1468,10 @@ function syncTrainerBtns() {
 }
 function rangeShow() {
   if (rPhase === 'low' || rPhase === 'high') {
-    $('tName').textContent = label(simple(rCur));
-    $('tSub').textContent = rPhase === 'low' ? t('rLowInstr') : t('rHighInstr');
     const v = rPhase === 'low' ? rLow : rHigh;
-    if (!rBusy) setStatus(v === null ? t('sing') : t('rReached', { note: iso(label(simple(v))) }), '');
+    $('tName').textContent = v === null ? '—' : label(simple(v));
+    $('tSub').textContent = rPhase === 'low' ? t('rFreeLow') : t('rFreeHigh');
+    setStatus(v === null ? '' : t(rPhase === 'low' ? 'rLowest' : 'rHighest', { note: iso(label(simple(v))) }), '');
   } else if (rPhase === 'done') {
     const lo = simple(rLow), hi = simple(rHigh);
     $('tName').textContent = label(lo) + '–' + label(hi); $('tSub').textContent = '';
@@ -1467,45 +1484,24 @@ function closestVoice(lo, hi) {
   for (const [k, v] of Object.entries(VOICES)) { const s = Math.min(hi, v.hi) - Math.max(lo, v.lo) - 0.5 * Math.abs((lo + hi) / 2 - (v.lo + v.hi) / 2); if (s > bs) { bs = s; best = k; } }
   return best;
 }
-function rangeTarget() {
-  prev = null; target = simple(rCur); win.length = 0; noteState = 'range'; $('staffWrap').className = '';
-  rangeShow(); drawStaff();
-  setTimeout(() => { if (running && cfg.mode === 'range' && (rPhase === 'low' || rPhase === 'high')) playTone(hz(rCur), 1.0); }, 200);
-}
 function rangeStart() {
-  const v = V(); rStartM = Math.round((v.lo + v.hi) / 2);
-  rPhase = 'low'; rLow = rHigh = null; rCur = rStartM; rBusy = false; showViz(false); rangeTarget();
+  rPhase = 'low'; rLow = rHigh = null; prev = null; target = null; noteState = 'range'; win.length = 0;
+  $('staffWrap').className = ''; showViz(false); rangeShow(); drawStaff();
 }
 function rangeTick(now) {
-  if ((rPhase !== 'low' && rPhase !== 'high') || rBusy) return;
+  if (rPhase !== 'low' && rPhase !== 'high') return;
   if (cur) { win.push(cur); lastV = now; } else if (now - lastV > 160) win.length = 0;
   while (win.length && win[0].t < now - cfg.hold) win.shift();
   if (!win.length || now - win[0].t < cfg.hold - 70) return;
   const ms = win.map(p => p.m).sort((a, b) => a - b), n = ms.length;
   if (ms[Math.floor(n * 0.85)] - ms[Math.floor(n * 0.15)] > 0.6) return;
-  const c = (ms[n >> 1] - rCur) * 100;
-  if (Math.abs(c) <= Math.max(cfg.tol, 50)) {
-    rBusy = true; if (rPhase === 'low') rLow = rCur; else rHigh = rCur;
-    $('staffWrap').className = 'ok'; drawStaff(); setStatus(t('good'), 'ok');
-    setTimeout(() => {
-      rBusy = false; if (!running || cfg.mode !== 'range') return;
-      const nx = rPhase === 'low' ? rCur - 1 : rCur + 1;
-      if (nx < 33 || nx > 88) return rangeGive();
-      rCur = nx; rangeTarget();
-    }, 550);
-  } else {
-    const ns = Math.round(Math.abs(c) / 100);
-    setStatus(t('wrongMsg', { dir: c < 0 ? t('tooLow') : t('tooHigh'), amt: ns >= 1 ? semis(ns) : iso(Math.round(Math.abs(c)) + ' ¢'), note: iso(label(simple(Math.round(ms[n >> 1])))) }), 'bad');
-  }
+  const v = Math.round(ms[n >> 1]);
+  if (rPhase === 'low' && (rLow === null || v < rLow)) { rLow = v; prev = null; target = simple(v); rangeShow(); drawStaff(); }
+  if (rPhase === 'high' && (rHigh === null || v > rHigh)) { rHigh = v; prev = simple(rLow); target = simple(v); rangeShow(); drawStaff(); }
 }
 function rangeGive() {
-  rBusy = false;
-  if (rPhase === 'low') { if (rLow === null) rLow = rStartM; rPhase = 'high'; rCur = rStartM + 1; rangeTarget(); }
-  else if (rPhase === 'high') {
-    if (rHigh === null) rHigh = Math.max(rStartM, rLow);
-    rPhase = 'done'; prev = simple(rLow); target = simple(rHigh); noteState = 'range'; $('staffWrap').className = '';
-    rangeShow(); drawStaff();
-  }
+  if (rPhase === 'low' && rLow !== null) { rPhase = 'high'; win.length = 0; prev = null; target = simple(rLow); rangeShow(); drawStaff(); }
+  else if (rPhase === 'high' && rHigh !== null) { rPhase = 'done'; prev = simple(rLow); target = simple(Math.max(rHigh, rLow)); rHigh = Math.max(rHigh, rLow); rangeShow(); drawStaff(); }
 }
 $('rGive').onclick = rangeGive;
 $('rAgain').onclick = () => { if (running) rangeStart(); };
