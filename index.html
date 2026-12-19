@@ -95,15 +95,15 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.10 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.10.1 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
 #v-trainer{height:100%;display:flex;flex-direction:column;gap:8px;padding:12px max(3vw,14px) 12px;max-width:1040px;margin:0 auto}
 .tbar{display:flex;align-items:center;gap:4px}
 #t-mode{flex:none}
-#t-mode span{white-space:nowrap;padding:0 4px}
-@media(max-width:560px){#t-mode span{font-size:.84rem}}
+#t-mode span,#g-mode span{white-space:nowrap;padding:0 4px}
+@media(max-width:560px){#t-mode span,#g-mode span{font-size:.84rem}}
 .tgt{flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #tName{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:800;line-height:1;letter-spacing:-.02em}
 #tSub{color:var(--muted);font-size:.9rem}
@@ -241,7 +241,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .langs input:checked+span{background:var(--accent);color:var(--on-accent)}
 .langs input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 /* tonic keyboard */
-.kb{position:relative;display:flex;height:60px;max-width:420px;user-select:none}
+.kb{position:relative;display:flex;height:54px;max-width:420px;user-select:none}
 .kb .w{flex:1;border:0;margin:0 1px;border-radius:0 0 10px 10px;background:var(--sunk);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer}
 .kb .b{position:absolute;top:0;width:9%;height:52%;margin-left:-4.5%;border:0;border-radius:0 0 8px 8px;background:var(--ink);color:var(--bg);font-size:.66rem;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;cursor:pointer;z-index:1}
 .kb button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
@@ -263,6 +263,15 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .rng b{min-width:2.6em;text-align:center;font-size:.9rem}
 .stp{width:30px;height:30px;border-radius:10px;border:0;background:var(--sunk);font-size:1.2rem;font-weight:700;cursor:pointer;color:var(--ink)}
 .stp:focus-visible{outline:2px solid var(--accent)}
+.drow{display:flex;align-items:center;gap:10px;min-height:38px}
+.drow .sw{flex:1;margin:0;min-height:0;min-width:0}
+.drow .sw span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow input[type=range]{width:7rem;accent-color:var(--accent)}
+.drow input[type=range]:disabled{opacity:.35}
+.swi{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
+.swi::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:left .15s}
+.swi:checked{background:var(--accent)}
+.swi:checked::after{left:21px}
 .hide{display:none!important}
 #help .db ul{padding-inline-start:1.2em;margin:4px 0}
 #help li{margin:6px 0}
@@ -287,7 +296,6 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
      <span class="fl" data-t="rangeFrom"></span><button type="button" class="stp" data-k="clo" data-d="-1" aria-label="−">−</button><b id="cloV"></b><button type="button" class="stp" data-k="clo" data-d="1" aria-label="+">+</button>
      <span class="fl" data-t="rangeTo"></span><button type="button" class="stp" data-k="chi" data-d="-1" aria-label="−">−</button><b id="chiV"></b><button type="button" class="stp" data-k="chi" data-d="1" aria-label="+">+</button>
     </div></div><div class="seg two" id="g-voice"></div></div>
-   <div class="f" id="pbRow"><span class="fl" data-t="playback"></span><div class="seg two" id="g-pb"></div></div>
    <div id="ivBox" class="pane">
     <div class="f"><span class="fl" data-t="intervals"></span><div class="chips" id="g-ivs"></div></div>
     <div class="f"><span class="fl" data-t="direction"></span><div class="seg" id="g-dir"></div></div>
@@ -298,6 +306,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
     <div class="f"><div class="flrow"><span class="fl" data-t="tonic"></span><div class="seg mini" id="g-acc" dir="ltr"></div></div><div class="kb" id="k-tonic" dir="ltr"></div></div>
     <div class="f"><span class="fl" data-t="scale"></span><div class="modes" id="m-smode"></div></div>
     <div class="f"><span class="fl" data-t="pattern"></span><div class="seg" id="g-pat"></div></div>
+    <div class="drow"><label class="sw" for="drone"><span data-t="drone"></span></label><input type="range" id="dvol" min="0" max="100" step="1" data-ta="droneVol"><input type="checkbox" role="switch" id="drone" class="swi" data-ta="drone"></div>
    </div>
   </div>
   <div class="pane" id="pane-score" hidden>
@@ -306,6 +315,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
    <div class="f"><span class="fl" data-t="hold"></span><div class="seg two" id="g-hold"></div></div>
    <label class="sw"><span data-t="octave"></span><input type="checkbox" role="switch" id="octave"></label>
    <div class="sh"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-t="grpFeedback"></span></div>
+   <div class="f" id="pbRow"><span class="fl" data-t="playback"></span><div class="seg two" id="g-pb"></div></div>
    <div class="f"><span class="fl" data-t="onWrong"></span><div class="seg" id="g-onWrong"></div></div>
    <div class="f"><span class="fl" data-t="viz"></span><div class="seg" id="g-viz"></div></div>
   </div>
@@ -875,6 +885,7 @@ Object.entries({ en: 'Trainer', pl: 'Trener', es: 'Entrenador', fr: 'Entraîneur
  };
  for (const l in V) { I18N[l].modeTuner = V[l][0]; I18N[l].tunerHint = V[l][1]; }
 })();
+I18N.pl.drone = 'Dźwięk bazowy w tle';
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
@@ -994,13 +1005,13 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- Settings (persisted) ---------- */
 const CKEY = 'proto:interwaly:cfg', UKEY = 'proto:interwaly:settings';
-const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', onWrong: 'wait', pb: 'first', clo: 48, chi: 67, kbAcc: 'b', tol: 35, hold: 500, viz: 'wrong', octave: false };
+const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', onWrong: 'wait', pb: 'first', drone: false, dvol: 35, clo: 48, chi: 67, kbAcc: 'b', tol: 35, hold: 500, viz: 'wrong', octave: false };
 const UDEF = { lang: '', nn: 'auto', oct: 'pl', scheme: 'auto', mood: 'default', scale: 1, density: 'comfortable', motion: 'auto', contrast: 'standard' };
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let cfg = load(CKEY, CDEF), ui = load(UKEY, UDEF);
 if ([1, 7, 14, 15, 16].includes(cfg.tonic)) cfg.kbAcc = '#'; else if ([2, 4, 8, 10, 12].includes(cfg.tonic)) cfg.kbAcc = 'b';
-if (cfg.playEach) cfg.pb = 'each'; delete cfg.playEach; delete cfg.drone; delete cfg.dvol;
+if (cfg.playEach) cfg.pb = 'each'; delete cfg.playEach;
 
 function applyUI() {
   ui.scheme === 'auto' ? root.removeAttribute('data-scheme') : root.dataset.scheme = ui.scheme;
@@ -1106,6 +1117,9 @@ function buildSetup() {
   seg('g-acc', [['#', '♯'], ['b', '♭']], cfg, 'kbAcc', setAcc);
   kb(); modesUI();
   seg('g-pat', [['updown', t('patUpDown')], ['up', t('patUp')], ['rand', t('patRand')]], cfg, 'pat', re);
+  $('drone').checked = cfg.drone; $('dvol').value = cfg.dvol; $('dvol').disabled = !cfg.drone;
+  $('drone').onchange = () => { cfg.drone = $('drone').checked; $('dvol').disabled = !cfg.drone; sv(); updateDrone(); };
+  $('dvol').oninput = () => { cfg.dvol = Number($('dvol').value); sv(); updateDrone(); };
   seg('g-tol', [['25', t('strict'), '±25 ¢'], ['35', t('normal'), '±35 ¢'], ['50', t('lenient'), '±50 ¢']], cfg, 'tol', () => { sv(); setZone(); });
   seg('g-hold', [['300', t('short'), fmt(0.3) + ' s'], ['500', t('medium'), fmt(0.5) + ' s'], ['800', t('long'), fmt(0.8) + ' s']], cfg, 'hold', sv);
   seg('g-onWrong', [['wait', t('wait')], ['play', t('play')]], cfg, 'onWrong', sv);
@@ -1306,7 +1320,25 @@ function playTone(f, dur) {
   pausedUntil = performance.now() + dur * 1000 + 300; win.length = 0;
 }
 let droneM = [];
-function updateDrone() { stopDrone(); }
+/* optional drone (base tone) in Scale mode, off by default: soft organ-like tonic + fifth in the singer's range */
+function updateDrone() {
+  const want = running && cfg.mode === 'sc' && cfg.drone;
+  if (!want) { stopDrone(); return; }
+  const pc = ((tonicM % 12) + 12) % 12; let d = V().lo - 5; while (((d % 12) + 12) % 12 !== pc) d++;
+  const vol = cfg.dvol / 100 * 0.22;
+  if (droneNodes && droneNodes.m === d) { droneNodes.g.gain.setTargetAtTime(vol, ac.currentTime, 0.1); return; }
+  stopDrone();
+  const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+  g.gain.value = 0; g.gain.setTargetAtTime(vol, ac.currentTime, 0.4);
+  const dw = ac.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.35, 0.12, 0.05]));
+  const os = [];
+  [[d, 1], [d + 7, 0.6]].forEach(([mm, a]) => [-3, 3].forEach(ct => {
+    const o = ac.createOscillator(), og = ac.createGain(); o.setPeriodicWave(dw); o.frequency.value = hz(mm); o.detune.value = ct;
+    og.gain.value = a * 0.5; o.connect(og); og.connect(lp); o.start(); os.push(o);
+  }));
+  lp.connect(g); g.connect(ac.destination);
+  droneNodes = { g, os, m: d }; droneM = [d, d + 7];
+}
 function stopDrone() {
   if (!droneNodes) return; const { g, os } = droneNodes, t = ac.currentTime;
   g.gain.setTargetAtTime(0, t, 0.08); os.forEach(o => o.stop(t + 0.5)); droneNodes = null; droneM = [];
