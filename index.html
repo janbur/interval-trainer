@@ -95,7 +95,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.5 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.6 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -204,6 +204,35 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .stabs button{border:0;background:transparent;min-height:36px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
 .stabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
 .x{width:38px;height:38px;border-radius:50%;border:0;background:var(--sunk);cursor:pointer;display:grid;place-items:center}
+.pane{display:grid;gap:12px}
+.pane[hidden]{display:none}
+.seg.big span{min-height:40px;font-size:.95rem}
+.seg.two span{flex-direction:column;gap:1px;padding:5px 4px}
+.seg.two span small{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
+.seg span small{font-weight:500;color:var(--muted)}
+.langs{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2rem,1fr));gap:6px}
+.langs label{position:relative;cursor:pointer}
+.langs input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.langs span{display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 6px;border-radius:10px;background:var(--sunk);font-size:.86rem;font-weight:600;color:var(--muted);text-align:center}
+.langs input:checked+span{background:var(--accent);color:var(--on-accent)}
+.langs input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+/* tonic keyboard */
+.kb{position:relative;display:flex;height:70px;max-width:420px;user-select:none}
+.kb .w{flex:1;border:0;margin:0 1px;border-radius:0 0 10px 10px;background:var(--sunk);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer}
+.kb .b{position:absolute;top:0;width:9%;height:52%;margin-left:-4.5%;border:0;border-radius:0 0 8px 8px;background:var(--ink);color:var(--bg);font-size:.66rem;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;cursor:pointer;z-index:1}
+.kb button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.kb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* scale modes */
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6rem,1fr));gap:6px}
+.modes button{border:0;border-radius:12px;background:var(--sunk);padding:6px 8px 7px;cursor:pointer;display:grid;gap:5px;text-align:start;color:var(--ink)}
+.modes b{font-size:.84rem;line-height:1.15}
+.modes .st{display:flex;gap:2px;height:8px}
+.modes .st i{display:block;border-radius:2px;background:var(--muted);opacity:.55}
+.modes button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.modes button[aria-pressed=true] .st i{background:var(--on-accent);opacity:.9}
+.modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mleg{font-size:.72rem;color:var(--muted);display:flex;gap:12px;align-items:center}
+.mleg i{display:inline-block;height:8px;border-radius:2px;background:var(--muted);opacity:.55;margin-inline-end:4px;vertical-align:middle}
 .hide{display:none!important}
 #help .db ul{padding-inline-start:1.2em;margin:4px 0}
 #help li{margin:6px 0}
@@ -218,59 +247,43 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 
 <dialog id="settings">
  <div class="dh">
-  <div class="stabs" role="tablist"><button role="tab" data-pane="ex" data-t="exercise"></button><button role="tab" data-pane="app" data-t="appTab"></button></div>
+  <div class="stabs" role="tablist"><button role="tab" data-pane="ex" data-t="exercise"></button><button role="tab" data-pane="score" data-t="grpScore"></button><button role="tab" data-pane="app" data-t="appTab"></button></div>
   <button class="x" data-close data-ta="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  </div>
  <div class="db">
   <div class="pane" id="pane-ex">
-   <div class="sh"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="grpVoice"></span></div>
-   <div class="seg" id="g-mode"></div>
-   <div class="fg" style="margin-top:8px">
-    <div class="f"><span class="fl" data-t="voice"></span><div id="d-voice"></div></div>
-    <div class="f"><span class="fl" data-t="playback"></span><div id="d-pb"></div></div>
+   <div class="seg big" id="g-mode"></div>
+   <div class="f"><span class="fl" data-t="voice"></span><div class="seg two" id="g-voice"></div></div>
+   <div class="f"><span class="fl" data-t="playback"></span><div class="seg two" id="g-pb"></div></div>
+   <div id="ivBox" class="pane">
+    <div class="f"><span class="fl" data-t="intervals"></span><div class="chips" id="g-ivs"></div></div>
+    <div class="f"><span class="fl" data-t="direction"></span><div class="seg" id="g-dir"></div></div>
    </div>
-   <div id="ivBox">
-    <div class="sh"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-t="intervals"></span></div>
-    <div class="chips" id="g-ivs"></div>
-    <div class="fg" style="margin-top:8px"><div class="f"><span class="fl" data-t="direction"></span><div id="d-dir"></div></div></div>
-   </div>
-   <div id="scBox">
-    <div class="sh"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-t="scale"></span></div>
-    <div class="fg">
-     <div class="f"><span class="fl" data-t="tonic"></span><div id="d-tonic"></div></div>
-     <div class="f"><span class="fl" data-t="scale"></span><div id="d-smode"></div></div>
-     <div class="f full"><span class="fl" data-t="pattern"></span><div id="d-pat"></div></div>
-    </div>
-   </div>
-   <div class="sh"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span data-t="grpScore"></span></div>
-   <div class="fg">
-    <div class="f"><span class="fl" data-t="accuracy"></span><div id="d-tol"></div></div>
-    <div class="f"><span class="fl" data-t="hold"></span><div id="d-hold"></div></div>
-   </div>
-   <label class="sw"><span data-t="octave"></span><input type="checkbox" role="switch" id="octave"></label>
-   <div class="sh"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-t="grpFeedback"></span></div>
-   <div class="fg">
-    <div class="f"><span class="fl" data-t="onWrong"></span><div id="d-onWrong"></div></div>
-    <div class="f"><span class="fl" data-t="viz"></span><div id="d-viz"></div></div>
+   <div id="scBox" class="pane">
+    <div class="f"><span class="fl" data-t="tonic"></span><div class="kb" id="k-tonic" dir="ltr"></div></div>
+    <div class="f"><span class="fl" data-t="scale"></span><div class="modes" id="m-smode"></div></div>
+    <div class="f"><span class="fl" data-t="pattern"></span><div class="seg" id="g-pat"></div></div>
    </div>
   </div>
+  <div class="pane" id="pane-score" hidden>
+   <div class="sh"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span data-t="grpScore"></span></div>
+   <div class="f"><span class="fl" data-t="accuracy"></span><div class="seg two" id="g-tol"></div></div>
+   <div class="f"><span class="fl" data-t="hold"></span><div class="seg two" id="g-hold"></div></div>
+   <label class="sw"><span data-t="octave"></span><input type="checkbox" role="switch" id="octave"></label>
+   <div class="sh"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span data-t="grpFeedback"></span></div>
+   <div class="f"><span class="fl" data-t="onWrong"></span><div class="seg" id="g-onWrong"></div></div>
+   <div class="f"><span class="fl" data-t="viz"></span><div class="seg" id="g-viz"></div></div>
+  </div>
   <div class="pane" id="pane-app" hidden>
-   <div class="sh"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span data-t="grpLang"></span></div>
-   <div class="fg">
-    <div class="f"><span class="fl" data-t="language"></span><div id="d-lang"></div></div>
-    <div class="f"><span class="fl" data-t="noteNames"></span><div id="d-nn"></div></div>
-   </div>
-   <div class="sh"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg><span data-t="grpLook"></span></div>
+   <div class="f"><span class="fl" data-t="language"></span><div class="langs" id="g-lang"></div></div>
+   <div class="f"><span class="fl" data-t="noteNames"></span><div class="seg" id="u-nn"></div></div>
    <div class="f"><span class="fl" data-t="theme"></span><div class="seg" id="u-scheme"></div></div>
-   <div class="fg" style="margin-top:8px">
-    <div class="f"><span class="fl" data-t="mood"></span><div id="d-mood"></div></div>
-    <div class="f"><span class="fl" data-t="textSize"></span><div class="seg" id="u-scale"></div></div>
-   </div>
-   <div class="sh"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-t="grpAccess"></span></div>
+   <div class="f"><span class="fl" data-t="mood"></span><div class="seg" id="u-mood"></div></div>
    <div class="fg">
-    <div class="f"><span class="fl" data-t="density"></span><div id="d-density"></div></div>
-    <div class="f"><span class="fl" data-t="contrast"></span><div id="d-contrast"></div></div>
-    <div class="f"><span class="fl" data-t="motion"></span><div id="d-motion"></div></div>
+    <div class="f"><span class="fl" data-t="textSize"></span><div class="seg" id="u-scale"></div></div>
+    <div class="f"><span class="fl" data-t="contrast"></span><div class="seg" id="u-contrast"></div></div>
+    <div class="f"><span class="fl" data-t="density"></span><div class="seg" id="u-density"></div></div>
+    <div class="f"><span class="fl" data-t="motion"></span><div class="seg" id="u-motion"></div></div>
    </div>
   </div>
  </div>
@@ -923,33 +936,51 @@ function dd(id, opts, get, set) {
 const ddc = (id, opts, key, after) => dd(id, opts, () => cfg[key], v => { cfg[key] = typeof CDEF[key] === 'number' ? Number(v) : v; save(CKEY, cfg); after && after(); });
 const ddu = (id, opts, key, after) => dd(id, opts, () => ui[key], v => { ui[key] = v; (after || applyUI)(); });
 
+function split2(s) { const p = String(s).split(/\s*(?:——|—|:|：)\s*/); return [p[0], p.slice(1).join(' ')]; }
+/* tonic keyboard: white keys C D E F G A H, black keys Des Es Fis As B (indexes into TONICS) */
+const KBW = [0, 3, 5, 6, 9, 11, 13], KBB = [[1, 2], [2, 4], [4, 7], [5, 10], [6, 12]], ENH = { 1: 2, 8: 7 };
+function kb() {
+  const el = $('k-tonic'), cur = ENH[cfg.tonic] ?? cfg.tonic;
+  el.innerHTML = KBW.map(i => `<button type="button" class="w" data-i="${i}" aria-pressed="${i === cur}">${esc(pcName(...TONICS[i]))}</button>`).join('') +
+    KBB.map(([p, i]) => `<button type="button" class="b" style="left:${(p / 7 * 100).toFixed(2)}%" data-i="${i}" aria-pressed="${i === cur}">${esc(pcName(...TONICS[i]))}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.tonic = Number(b.dataset.i); save(CKEY, cfg); kb(); restartSeq(); };
+}
+/* scale modes as buttons, each with its whole/half-step pattern drawn as blocks */
+function modesUI() {
+  const el = $('m-smode');
+  el.innerHTML = MKEYS.map(k => {
+    const st = MODES[k][1].concat(12), steps = st.slice(1).map((x, i) => x - st[i]);
+    return `<button type="button" data-k="${k}" aria-pressed="${k === cfg.smode}"><b>${esc(mName(k))}</b><span class="st" aria-hidden="true">${steps.map(s => `<i style="flex:${s}"></i>`).join('')}</span></button>`;
+  }).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.smode = b.dataset.k; save(CKEY, cfg); modesUI(); restartSeq(); };
+}
 function buildSetup() {
-  const re = () => { syncBoxes(); restartSeq(); };
-  seg('g-mode', [['iv', t('modeIv')], ['sc', t('modeSc')]], cfg, 'mode', () => { save(CKEY, cfg); re(); });
-  ddc('d-voice', Object.entries(VOICES).map(([k, v]) => [k, vName(k), vr(v)]), 'voice', re);
-  ddc('d-pb', [['first', t('pbFirst')], ['each', t('pbEach')]], 'pb');
-  seg('g-ivs', IV.map(i => [i.k, i.k]), cfg, 'ivs', () => { save(CKEY, cfg); re(); }, true);
+  const re = () => { save(CKEY, cfg); syncBoxes(); restartSeq(); }, sv = () => save(CKEY, cfg);
+  seg('g-mode', [['iv', t('modeIv')], ['sc', t('modeSc')]], cfg, 'mode', re);
+  seg('g-voice', Object.entries(VOICES).map(([k, v]) => [k, vName(k), vr(v)]), cfg, 'voice', re);
+  seg('g-pb', [['first', ...split2(t('pbFirst'))], ['each', ...split2(t('pbEach'))]], cfg, 'pb', sv);
+  seg('g-ivs', IV.map(i => [i.k, i.k]), cfg, 'ivs', re, true);
   $('g-ivs').querySelectorAll('label').forEach((l, i) => l.title = t('iv')[i]);
-  ddc('d-dir', [['up', t('up')], ['down', t('down')], ['both', t('both')]], 'dir', re);
-  ddc('d-tonic', TONICS.map(([l, a], i) => [i, pcName(l, a)]), 'tonic', re);
-  ddc('d-smode', MKEYS.map(k => [k, mName(k)]), 'smode', re);
-  ddc('d-pat', [['updown', t('patUpDown')], ['up', t('patUp')], ['rand', t('patRand')]], 'pat', re);
-  ddc('d-tol', [['25', t('strict'), '±25 ¢'], ['35', t('normal'), '±35 ¢'], ['50', t('lenient'), '±50 ¢']], 'tol', setZone);
-  ddc('d-hold', [['300', t('short'), fmt(0.3) + ' s'], ['500', t('medium'), fmt(0.5) + ' s'], ['800', t('long'), fmt(0.8) + ' s']], 'hold');
-  ddc('d-onWrong', [['wait', t('wait')], ['play', t('play')]], 'onWrong');
-  ddc('d-viz', [['wrong', t('onError')], ['always', t('always')]], 'viz', () => showViz(cfg.viz === 'always'));
+  seg('g-dir', [['up', t('up')], ['down', t('down')], ['both', t('both')]], cfg, 'dir', re);
+  kb(); modesUI();
+  seg('g-pat', [['updown', t('patUpDown')], ['up', t('patUp')], ['rand', t('patRand')]], cfg, 'pat', re);
+  seg('g-tol', [['25', t('strict'), '±25 ¢'], ['35', t('normal'), '±35 ¢'], ['50', t('lenient'), '±50 ¢']], cfg, 'tol', () => { sv(); setZone(); });
+  seg('g-hold', [['300', t('short'), fmt(0.3) + ' s'], ['500', t('medium'), fmt(0.5) + ' s'], ['800', t('long'), fmt(0.8) + ' s']], cfg, 'hold', sv);
+  seg('g-onWrong', [['wait', t('wait')], ['play', t('play')]], cfg, 'onWrong', sv);
+  seg('g-viz', [['wrong', t('onError')], ['always', t('always')]], cfg, 'viz', () => { sv(); showViz(cfg.viz === 'always'); });
   $('octave').checked = cfg.octave;
-  $('octave').onchange = () => { cfg.octave = $('octave').checked; save(CKEY, cfg); };
+  $('octave').onchange = () => { cfg.octave = $('octave').checked; sv(); };
   syncBoxes(); setZone();
 
-  dd('d-lang', Object.entries(I18N).map(([k, d]) => [k, d._name]), () => lang, v => { lang = ui.lang = v; save(UKEY, ui); refreshTexts(); });
-  ddu('d-nn', [['auto', t('nnAuto')], ['letters', 'C D E'], ['solf', 'Do Re Mi'], ['german', 'C D … H B']], 'nn', () => { applyUI(); refreshTexts(); });
+  const lo = { v: lang };
+  seg('g-lang', Object.entries(I18N).map(([k, d]) => [k, d._name]), lo, 'v', () => { lang = ui.lang = lo.v; save(UKEY, ui); refreshTexts(); });
+  seg('u-nn', [['auto', t('nnAuto')], ['letters', 'C D E'], ['solf', 'Do Re Mi'], ['german', 'C D…H B']], ui, 'nn', () => { applyUI(); refreshTexts(); });
   seg('u-scheme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]], ui, 'scheme', applyUI);
-  ddu('d-mood', [['default', t('moodDefault')], ['calm', t('calm')], ['vivid', t('vivid')], ['night', t('night')]], 'mood');
+  seg('u-mood', [['default', t('moodDefault')], ['calm', t('calm')], ['vivid', t('vivid')], ['night', t('night')]], ui, 'mood', applyUI);
   seg('u-scale', [['0.9', 'S'], ['1', 'M'], ['1.12', 'L'], ['1.25', 'XL']], ui, 'scale', applyUI);
-  ddu('d-density', [['comfortable', t('comfortable')], ['compact', t('compact')]], 'density');
-  ddu('d-motion', [['auto', t('auto')], ['on', t('on')], ['off', t('off')]], 'motion');
-  ddu('d-contrast', [['standard', t('standard')], ['high', t('highC')]], 'contrast');
+  seg('u-density', [['comfortable', t('comfortable')], ['compact', t('compact')]], ui, 'density', applyUI);
+  seg('u-motion', [['auto', t('auto')], ['on', t('on')], ['off', t('off')]], ui, 'motion', applyUI);
+  seg('u-contrast', [['standard', t('standard')], ['high', t('highC')]], ui, 'contrast', applyUI);
 }
 function syncBoxes() {
   $('ivBox').classList.toggle('hide', cfg.mode !== 'iv');
@@ -1276,7 +1307,7 @@ $('listen').onclick = () => target && playTone(hz(target.m), 1.2);
 $('skip').onclick = () => { if (running) { stats.streak = 0; updStats(); advance(); } };
 $('helpBtn').onclick = () => $('help').showModal();
 let scope = 'ex';
-function showPane(p) { scope = p; $('pane-ex').hidden = p !== 'ex'; $('pane-app').hidden = p !== 'app'; document.querySelectorAll('.stabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pane === p))); closeList(); }
+function showPane(p) { scope = p; ['ex', 'score', 'app'].forEach(x => $('pane-' + x).hidden = x !== p); document.querySelectorAll('.stabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pane === p))); closeList(); }
 function openSettings(p) { showPane(p); $('settings').showModal(); }
 document.querySelectorAll('.stabs button').forEach(b => b.onclick = () => showPane(b.dataset.pane));
 $('settings').addEventListener('close', () => closeList());
