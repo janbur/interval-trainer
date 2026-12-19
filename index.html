@@ -95,7 +95,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.7.1 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.7.2 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -168,12 +168,12 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
 .f{display:grid;gap:4px}
 .f.full{grid-column:1/-1}
-.f>.fl{font-size:.78rem;color:var(--muted);font-weight:600}
+.f .fl{font-size:.78rem;color:var(--muted);font-weight:600}
 /* segmented control */
 .seg{display:flex;background:var(--sunk);border-radius:12px;padding:3px;gap:2px}
 .seg label{position:relative;flex:1;cursor:pointer}
 .seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.seg span{overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 8px;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--muted);text-align:center;line-height:1.1}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:34px;padding:0 8px;border-radius:9px;font-size:.88rem;font-weight:600;color:var(--muted);text-align:center;line-height:1.1}
 .seg input:checked+span{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 3px rgb(0 0 0/.2)}
 .seg input:checked+span small{color:inherit!important;opacity:.85}
 .seg input:focus-visible+span{outline:2px solid var(--accent)}
@@ -205,9 +205,11 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .stabs button{border:0;background:transparent;min-height:36px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
 .stabs button[aria-selected=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 3px rgb(0 0 0/.2)}
 .x{width:38px;height:38px;border-radius:50%;border:0;background:var(--sunk);cursor:pointer;display:grid;place-items:center}
-.pane{display:grid;gap:10px}
+.pane{display:grid;gap:8px}
 .pane[hidden]{display:none}
 #pane-app{gap:7px}
+.seg.mini{padding:2px}
+.seg.mini span{min-height:24px;padding:0 12px;font-size:1.05rem}
 .seg.big span{min-height:40px;font-size:.95rem}
 .seg.two span{flex-direction:column;gap:1px;padding:5px 4px}
 .seg.two span small{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
@@ -219,7 +221,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .langs input:checked+span{background:var(--accent);color:var(--on-accent)}
 .langs input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 /* tonic keyboard */
-.kb{position:relative;display:flex;height:70px;max-width:420px;user-select:none}
+.kb{position:relative;display:flex;height:60px;max-width:420px;user-select:none}
 .kb .w{flex:1;border:0;margin:0 1px;border-radius:0 0 10px 10px;background:var(--sunk);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:700;font-size:.85rem;color:var(--muted);cursor:pointer}
 .kb .b{position:absolute;top:0;width:9%;height:52%;margin-left:-4.5%;border:0;border-radius:0 0 8px 8px;background:var(--ink);color:var(--bg);font-size:.66rem;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;cursor:pointer;z-index:1}
 .kb button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
@@ -272,7 +274,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
    </div>
    <p class="hint" id="rangeBox" data-t="rHint"></p>
    <div id="scBox" class="pane">
-    <div class="f"><span class="fl" data-t="tonic"></span><div class="kb" id="k-tonic" dir="ltr"></div></div>
+    <div class="f"><div class="flrow"><span class="fl" data-t="tonic"></span><div class="seg mini" id="g-acc" dir="ltr"></div></div><div class="kb" id="k-tonic" dir="ltr"></div></div>
     <div class="f"><span class="fl" data-t="scale"></span><div class="modes" id="m-smode"></div></div>
     <div class="f"><span class="fl" data-t="pattern"></span><div class="seg" id="g-pat"></div></div>
    </div>
@@ -858,7 +860,7 @@ const MODES = {
   mixolydian: ['Miksolidyjska', [0, 2, 4, 5, 7, 9, 10]], aeolian: ['Eolska (moll)', [0, 2, 3, 5, 7, 8, 10]],
   locrian: ['Lokryjska', [0, 1, 3, 5, 6, 8, 10]]
 };
-const TONICS = [[0,0],[0,1],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+const TONICS = [[0,0],[0,1],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0],[1,1],[4,1],[5,1]]; /* 14 Dis, 15 Gis, 16 Ais */
 const PLN = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
 function plName(l, a) {
   if (a === 0) return PLN[l];
@@ -895,11 +897,12 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- Settings (persisted) ---------- */
 const CKEY = 'proto:interwaly:cfg', UKEY = 'proto:interwaly:settings';
-const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', onWrong: 'wait', pb: 'first', clo: 48, chi: 67, tol: 35, hold: 500, viz: 'wrong', octave: false };
+const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', onWrong: 'wait', pb: 'first', clo: 48, chi: 67, kbAcc: 'b', tol: 35, hold: 500, viz: 'wrong', octave: false };
 const UDEF = { lang: '', nn: 'auto', scheme: 'auto', mood: 'default', scale: 1, density: 'comfortable', motion: 'auto', contrast: 'standard' };
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let cfg = load(CKEY, CDEF), ui = load(UKEY, UDEF);
+if ([1, 7, 14, 15, 16].includes(cfg.tonic)) cfg.kbAcc = '#'; else if ([2, 4, 8, 10, 12].includes(cfg.tonic)) cfg.kbAcc = 'b';
 if (cfg.playEach) cfg.pb = 'each'; delete cfg.playEach; delete cfg.drone; delete cfg.dvol;
 
 function applyUI() {
@@ -966,13 +969,19 @@ const ddc = (id, opts, key, after) => dd(id, opts, () => cfg[key], v => { cfg[ke
 const ddu = (id, opts, key, after) => dd(id, opts, () => ui[key], v => { ui[key] = v; (after || applyUI)(); });
 
 function split2(s) { const p = String(s).split(/\s*(?:——|—|:|：)\s*/); return [p[0], p.slice(1).join(' ')]; }
-/* tonic keyboard: white keys C D E F G A H, black keys Des Es Fis As B (indexes into TONICS) */
-const KBW = [0, 3, 5, 6, 9, 11, 13], KBB = [[1, 2], [2, 4], [4, 7], [5, 10], [6, 12]], ENH = { 1: 2, 8: 7 };
+/* tonic keyboard: white keys C D E F G A H; black keys spelled with sharps (Cis Dis Fis Gis Ais) or flats (Des Es Ges As B) */
+const KBW = [0, 3, 5, 6, 9, 11, 13], KBP = [1, 2, 4, 5, 6];
+const KBB = { '#': [1, 14, 7, 15, 16], b: [2, 4, 8, 10, 12] };
 function kb() {
-  const el = $('k-tonic'), cur = ENH[cfg.tonic] ?? cfg.tonic;
-  el.innerHTML = KBW.map(i => `<button type="button" class="w" data-i="${i}" aria-pressed="${i === cur}">${esc(pcName(...TONICS[i]))}</button>`).join('') +
-    KBB.map(([p, i]) => `<button type="button" class="b" style="left:${(p / 7 * 100).toFixed(2)}%" data-i="${i}" aria-pressed="${i === cur}">${esc(pcName(...TONICS[i]))}</button>`).join('');
+  const el = $('k-tonic'), bl = KBB[cfg.kbAcc] || KBB.b;
+  el.innerHTML = KBW.map(i => `<button type="button" class="w" data-i="${i}" aria-pressed="${i === cfg.tonic}">${esc(pcName(...TONICS[i]))}</button>`).join('') +
+    bl.map((i, k) => `<button type="button" class="b" style="left:${(KBP[k] / 7 * 100).toFixed(2)}%" data-i="${i}" aria-pressed="${i === cfg.tonic}">${esc(pcName(...TONICS[i]))}</button>`).join('');
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; cfg.tonic = Number(b.dataset.i); save(CKEY, cfg); kb(); restartSeq(); };
+}
+function setAcc() {
+  const from = KBB[cfg.kbAcc === '#' ? 'b' : '#'], to = KBB[cfg.kbAcc], k = from.indexOf(cfg.tonic);
+  if (k >= 0) cfg.tonic = to[k];
+  save(CKEY, cfg); kb(); restartSeq();
 }
 /* scale modes as buttons, each with its whole/half-step pattern drawn as blocks */
 function modesUI() {
@@ -992,6 +1001,7 @@ function buildSetup() {
   seg('g-ivs', IV.map(i => [i.k, i.k]), cfg, 'ivs', re, true);
   $('g-ivs').querySelectorAll('label').forEach((l, i) => l.title = t('iv')[i]);
   seg('g-dir', [['up', t('up')], ['down', t('down')], ['both', t('both')]], cfg, 'dir', re);
+  seg('g-acc', [['#', '♯'], ['b', '♭']], cfg, 'kbAcc', setAcc);
   kb(); modesUI();
   seg('g-pat', [['updown', t('patUpDown')], ['up', t('patUp')], ['rand', t('patRand')]], cfg, 'pat', re);
   seg('g-tol', [['25', t('strict'), '±25 ¢'], ['35', t('normal'), '±35 ¢'], ['50', t('lenient'), '±50 ¢']], cfg, 'tol', () => { sv(); setZone(); });
