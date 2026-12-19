@@ -95,7 +95,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.6 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.7 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -142,7 +142,8 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
  <div class="ctrl">
   <button class="btn primary" id="play" data-t="start"></button>
   <button class="btn" id="listen" disabled data-ta="listen"><svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="listen"></span></button>
-  <button class="btn" id="skip" disabled data-ta="skip"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><span data-t="skip"></span></button>
+  <button class="btn" id="skip" disabled data-ta="skip"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><span id="skipT" data-t="skip"></span></button>
+  <button class="btn primary" id="useRange" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span data-t="rUse"></span></button>
   <div class="stats">
    <span><svg class="i" viewBox="0 0 24 24" style="color:var(--ok)"><path d="M5 12l5 5 9-10"/></svg><b id="sOk">0</b></span>
    <span><svg class="i" viewBox="0 0 24 24" style="color:var(--bad)"><path d="M6 6l12 12M18 6L6 18"/></svg><b id="sBad">0</b></span>
@@ -204,7 +205,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .stabs button{border:0;background:transparent;min-height:36px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
 .stabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
 .x{width:38px;height:38px;border-radius:50%;border:0;background:var(--sunk);cursor:pointer;display:grid;place-items:center}
-.pane{display:grid;gap:12px}
+.pane{display:grid;gap:10px}
 .pane[hidden]{display:none}
 .seg.big span{min-height:40px;font-size:.95rem}
 .seg.two span{flex-direction:column;gap:1px;padding:5px 4px}
@@ -233,6 +234,12 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mleg{font-size:.72rem;color:var(--muted);display:flex;gap:12px;align-items:center}
 .mleg i{display:inline-block;height:8px;border-radius:2px;background:var(--muted);opacity:.55;margin-inline-end:4px;vertical-align:middle}
+.flrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:22px}
+.rng{display:flex;align-items:center;gap:4px}
+.rng .fl{margin-inline-start:6px}
+.rng b{min-width:2.6em;text-align:center;font-size:.9rem}
+.stp{width:30px;height:30px;border-radius:10px;border:0;background:var(--sunk);font-size:1.2rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.stp:focus-visible{outline:2px solid var(--accent)}
 .hide{display:none!important}
 #help .db ul{padding-inline-start:1.2em;margin:4px 0}
 #help li{margin:6px 0}
@@ -253,12 +260,16 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
  <div class="db">
   <div class="pane" id="pane-ex">
    <div class="seg big" id="g-mode"></div>
-   <div class="f"><span class="fl" data-t="voice"></span><div class="seg two" id="g-voice"></div></div>
-   <div class="f"><span class="fl" data-t="playback"></span><div class="seg two" id="g-pb"></div></div>
+   <div class="f"><div class="flrow"><span class="fl" data-t="voice"></span><div class="rng" id="customBox" dir="ltr">
+     <span class="fl" data-t="rangeFrom"></span><button type="button" class="stp" data-k="clo" data-d="-1" aria-label="−">−</button><b id="cloV"></b><button type="button" class="stp" data-k="clo" data-d="1" aria-label="+">+</button>
+     <span class="fl" data-t="rangeTo"></span><button type="button" class="stp" data-k="chi" data-d="-1" aria-label="−">−</button><b id="chiV"></b><button type="button" class="stp" data-k="chi" data-d="1" aria-label="+">+</button>
+    </div></div><div class="seg two" id="g-voice"></div></div>
+   <div class="f" id="pbRow"><span class="fl" data-t="playback"></span><div class="seg two" id="g-pb"></div></div>
    <div id="ivBox" class="pane">
     <div class="f"><span class="fl" data-t="intervals"></span><div class="chips" id="g-ivs"></div></div>
     <div class="f"><span class="fl" data-t="direction"></span><div class="seg" id="g-dir"></div></div>
    </div>
+   <p class="hint" id="rangeBox" data-t="rHint"></p>
    <div id="scBox" class="pane">
     <div class="f"><span class="fl" data-t="tonic"></span><div class="kb" id="k-tonic" dir="ltr"></div></div>
     <div class="f"><span class="fl" data-t="scale"></span><div class="modes" id="m-smode"></div></div>
@@ -758,6 +769,23 @@ Object.entries({
  bn: ['সেশন রিসেট করুন', 'স্কোর শূন্য — নতুন সেশন', 'অ্যাপ'], ar: ['إعادة ضبط الجلسة', 'تم تصفير النتائج — جلسة جديدة', 'التطبيق'],
  ur: ['سیشن ری سیٹ کریں', 'اسکور صفر — نیا سیشن', 'ایپ']
 }).forEach(([l, v]) => { I18N[l].resetSession = v[0]; I18N[l].resetDone = v[1]; I18N[l].appTab = v[2]; });
+(() => {
+ const K = ['custom', 'modeRange', 'rangeFrom', 'rangeTo', 'rLow', 'rHigh', 'rLowest', 'rHighest', 'next', 'rResult', 'rUse', 'rSaved', 'rHint'];
+ const V = {
+  en: ['Custom', 'My range', 'From', 'To', 'Sing your lowest comfortable note and hold it', 'Now sing your highest comfortable note and hold it', 'Lowest so far: {note}', 'Highest so far: {note}', 'Next', 'Your range: {lo}–{hi} · closest voice: {voice}', 'Use as my range', 'Saved as your range', 'Sing your lowest, then your highest comfortable note. The app measures your range and can save it as your voice.'],
+  pl: ['Własny', 'Mój zakres', 'Od', 'Do', 'Zaśpiewaj najniższy wygodny dźwięk i przytrzymaj', 'Teraz zaśpiewaj najwyższy wygodny dźwięk i przytrzymaj', 'Najniższy do tej pory: {note}', 'Najwyższy do tej pory: {note}', 'Dalej', 'Twój zakres: {lo}–{hi} · najbliższy głos: {voice}', 'Ustaw jako mój zakres', 'Zapisano jako Twój zakres', 'Zaśpiewaj najniższy, a potem najwyższy wygodny dźwięk. Aplikacja zmierzy Twój zakres i może go zapisać jako Twój głos.'],
+  es: ['Personalizado', 'Mi registro', 'Desde', 'Hasta', 'Canta tu nota más grave cómoda y mantenla', 'Ahora canta tu nota más aguda cómoda y mantenla', 'La más grave: {note}', 'La más aguda: {note}', 'Siguiente', 'Tu registro: {lo}–{hi} · voz más cercana: {voice}', 'Usar como mi registro', 'Guardado como tu registro', 'Canta tu nota más grave y luego la más aguda que te resulten cómodas. La app mide tu registro y puede guardarlo como tu voz.'],
+  fr: ['Personnalisée', 'Ma tessiture', 'De', 'À', 'Chantez votre note la plus grave confortable et tenez-la', 'Chantez maintenant votre note la plus aiguë confortable et tenez-la', 'La plus grave : {note}', 'La plus aiguë : {note}', 'Suivant', 'Votre tessiture : {lo}–{hi} · voix la plus proche : {voice}', 'Utiliser comme ma tessiture', 'Enregistrée comme votre tessiture', 'Chantez votre note la plus grave, puis la plus aiguë, confortables. L\'appli mesure votre tessiture et peut l\'enregistrer comme votre voix.'],
+  pt: ['Personalizada', 'Minha extensão', 'De', 'Até', 'Cante sua nota mais grave confortável e sustente', 'Agora cante sua nota mais aguda confortável e sustente', 'Mais grave: {note}', 'Mais aguda: {note}', 'Próximo', 'Sua extensão: {lo}–{hi} · voz mais próxima: {voice}', 'Usar como minha extensão', 'Salva como sua extensão', 'Cante sua nota mais grave e depois a mais aguda confortáveis. O app mede sua extensão e pode salvá-la como sua voz.'],
+  id: ['Kustom', 'Rentang saya', 'Dari', 'Sampai', 'Nyanyikan nada terendah yang nyaman lalu tahan', 'Sekarang nyanyikan nada tertinggi yang nyaman lalu tahan', 'Terendah: {note}', 'Tertinggi: {note}', 'Lanjut', 'Rentangmu: {lo}–{hi} · suara terdekat: {voice}', 'Gunakan sebagai rentang saya', 'Disimpan sebagai rentangmu', 'Nyanyikan nada terendah lalu tertinggi yang nyaman. Aplikasi mengukur rentangmu dan dapat menyimpannya sebagai suaramu.'],
+  zh: ['自定义', '我的音域', '从', '到', '唱出你最舒适的最低音并保持', '现在唱出你最舒适的最高音并保持', '目前最低：{note}', '目前最高：{note}', '下一步', '你的音域：{lo}–{hi} · 最接近的声部：{voice}', '设为我的音域', '已保存为你的音域', '先唱你舒适的最低音，再唱最高音。应用会测量你的音域，并可保存为你的声部。'],
+  hi: ['अपना', 'मेरी रेंज', 'से', 'तक', 'अपना सबसे नीचा आरामदायक सुर गाएँ और रोकें', 'अब अपना सबसे ऊँचा आरामदायक सुर गाएँ और रोकें', 'अब तक सबसे नीचा: {note}', 'अब तक सबसे ऊँचा: {note}', 'आगे', 'आपकी रेंज: {lo}–{hi} · निकटतम आवाज़: {voice}', 'मेरी रेंज के रूप में सेट करें', 'आपकी रेंज के रूप में सहेजा गया', 'अपना सबसे नीचा और फिर सबसे ऊँचा आरामदायक सुर गाएँ। ऐप आपकी रेंज मापता है और उसे आपकी आवाज़ के रूप में सहेज सकता है।'],
+  bn: ['নিজস্ব', 'আমার পরিসর', 'থেকে', 'পর্যন্ত', 'আপনার সবচেয়ে নিচু আরামদায়ক সুর গেয়ে ধরে রাখুন', 'এবার আপনার সবচেয়ে উঁচু আরামদায়ক সুর গেয়ে ধরে রাখুন', 'এখন পর্যন্ত সবচেয়ে নিচু: {note}', 'এখন পর্যন্ত সবচেয়ে উঁচু: {note}', 'পরবর্তী', 'আপনার পরিসর: {lo}–{hi} · নিকটতম কণ্ঠ: {voice}', 'আমার পরিসর হিসেবে ঠিক করুন', 'আপনার পরিসর হিসেবে সংরক্ষিত', 'আপনার সবচেয়ে নিচু ও তারপর সবচেয়ে উঁচু আরামদায়ক সুর গান। অ্যাপ আপনার পরিসর মাপে এবং তা আপনার কণ্ঠ হিসেবে সংরক্ষণ করতে পারে।'],
+  ar: ['مخصّص', 'مداي الصوتي', 'من', 'إلى', 'غنِّ أخفض نغمة مريحة لك وأطِلها', 'الآن غنِّ أعلى نغمة مريحة لك وأطِلها', 'الأخفض حتى الآن: {note}', 'الأعلى حتى الآن: {note}', 'التالي', 'مداك: {lo}–{hi} · أقرب طبقة: {voice}', 'اعتمده كمداي', 'حُفظ كمداك الصوتي', 'غنِّ أخفض نغمة مريحة ثم أعلاها. يقيس التطبيق مداك ويمكنه حفظه كطبقة صوتك.'],
+  ur: ['اپنی', 'میری رینج', 'سے', 'تک', 'اپنا سب سے نیچا آرام دہ سُر گائیں اور روکے رکھیں', 'اب اپنا سب سے اونچا آرام دہ سُر گائیں اور روکے رکھیں', 'اب تک سب سے نیچا: {note}', 'اب تک سب سے اونچا: {note}', 'آگے', 'آپ کی رینج: {lo}–{hi} · قریب ترین آواز: {voice}', 'میری رینج کے طور پر رکھیں', 'آپ کی رینج کے طور پر محفوظ', 'اپنا سب سے نیچا اور پھر سب سے اونچا آرام دہ سُر گائیں۔ ایپ آپ کی رینج ناپتی ہے اور اسے آپ کی آواز کے طور پر محفوظ کر سکتی ہے۔']
+ };
+ for (const l in V) K.forEach((k, i) => I18N[l][k] = V[l][i]);
+})();
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
@@ -866,7 +894,7 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- Settings (persisted) ---------- */
 const CKEY = 'proto:interwaly:cfg', UKEY = 'proto:interwaly:settings';
-const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', onWrong: 'wait', pb: 'first', tol: 35, hold: 500, viz: 'wrong', octave: false };
+const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', onWrong: 'wait', pb: 'first', clo: 48, chi: 67, tol: 35, hold: 500, viz: 'wrong', octave: false };
 const UDEF = { lang: '', nn: 'auto', scheme: 'auto', mood: 'default', scale: 1, density: 'comfortable', motion: 'auto', contrast: 'standard' };
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -956,8 +984,9 @@ function modesUI() {
 }
 function buildSetup() {
   const re = () => { save(CKEY, cfg); syncBoxes(); restartSeq(); }, sv = () => save(CKEY, cfg);
-  seg('g-mode', [['iv', t('modeIv')], ['sc', t('modeSc')]], cfg, 'mode', re);
-  seg('g-voice', Object.entries(VOICES).map(([k, v]) => [k, vName(k), vr(v)]), cfg, 'voice', re);
+  seg('g-mode', [['iv', t('modeIv')], ['sc', t('modeSc')], ['range', t('modeRange')]], cfg, 'mode', re);
+  seg('g-voice', Object.entries(VOICES).map(([k, v]) => [k, vName(k), vr(v)]).concat([['custom', t('custom'), label(simple(cfg.clo)) + '–' + label(simple(cfg.chi))]]), cfg, 'voice', re);
+  $('cloV').textContent = label(simple(cfg.clo)); $('chiV').textContent = label(simple(cfg.chi));
   seg('g-pb', [['first', ...split2(t('pbFirst'))], ['each', ...split2(t('pbEach'))]], cfg, 'pb', sv);
   seg('g-ivs', IV.map(i => [i.k, i.k]), cfg, 'ivs', re, true);
   $('g-ivs').querySelectorAll('label').forEach((l, i) => l.title = t('iv')[i]);
@@ -985,11 +1014,21 @@ function buildSetup() {
 function syncBoxes() {
   $('ivBox').classList.toggle('hide', cfg.mode !== 'iv');
   $('scBox').classList.toggle('hide', cfg.mode !== 'sc');
+  $('rangeBox').classList.toggle('hide', cfg.mode !== 'range');
+  $('pbRow').classList.toggle('hide', cfg.mode === 'range');
+  $('customBox').classList.toggle('hide', cfg.voice !== 'custom');
 }
 
 /* ---------- Sequence ---------- */
 let fresh = false, target = null, prev = null, info = () => '', scaleSeq = [], scaleIdx = 0, wrongsThisNote = 0;
-const V = () => VOICES[cfg.voice];
+/* clef for a pitch centre: treble, treble 8vb (tenor) or bass */
+const clefFor = c => c >= 60 ? { clef: 'treble', oct: 0 } : c >= 56 ? { clef: 'treble', oct: 1, ann: '8vb' } : { clef: 'bass', oct: 0 };
+const V = () => cfg.voice === 'custom' ? { lo: cfg.clo, hi: cfg.chi, ...clefFor((cfg.clo + cfg.chi) / 2) } : VOICES[cfg.voice];
+function staffVoice() {
+  if (cfg.mode !== 'range') return V();
+  const ms = [prev, target].filter(Boolean).map(n => n.m);
+  return clefFor(ms.length ? ms.reduce((a, b) => a + b) / ms.length : 60);
+}
 function startNote() {
   const v = V(), lo = v.lo + 3, hi = v.hi - 5, nat = [];
   for (let m = lo; m <= hi; m++) if (NAT.includes(m % 12)) nat.push(m);
@@ -1034,7 +1073,8 @@ function nextSc() {
   return n;
 }
 function restartSeq() {
-  prev = null; target = null; buildScale(); updateDrone();
+  prev = null; target = null; buildScale(); updateDrone(); $('useRange').hidden = true; syncTrainerBtns();
+  if (cfg.mode === 'range') { if (running) rangeStart(); else { rPhase = null; drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); } return; }
   if (running) advance(); else { drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); }
 }
 function advance() {
@@ -1057,7 +1097,7 @@ const ACC = { '-2': 'bb', '-1': 'b', '1': '#', '2': '##' };
 function drawStaff() {
   const el = $('staff'); if (!el) return; el.innerHTML = '';
   if (!VF) { el.textContent = t('errVex'); return; }
-  const v = V(), w = Math.max(260, el.clientWidth), h = Math.max(90, el.clientHeight || 160);
+  const v = staffVoice(), w = Math.max(260, el.clientWidth), h = Math.max(90, el.clientHeight || 160);
   const s = Math.max(0.75, Math.min(w < 480 ? 1.3 : 1.7, h / 122));
   const r = new VF.Renderer(el, VF.Renderer.Backends.SVG); r.resize(w, h);
   const ctx = r.getContext(); ctx.scale(s, s);
@@ -1110,8 +1150,9 @@ async function start() {
   buildScale(); updateDrone();
   await calibrate();
   if (!running) return;
-  prev = null; target = null; advance();
-  showViz(cfg.viz === 'always');
+  if (cfg.mode === 'range') rangeStart(); else { prev = null; target = null; advance(); }
+  syncTrainerBtns();
+  showViz(cfg.viz === 'always' && cfg.mode !== 'range');
   raf = requestAnimationFrame(tick);
 }
 function calibrate() {
@@ -1134,7 +1175,7 @@ function stop() {
   stopDrone(); noteState = 'idle';
   $('play').textContent = t('start'); $('listen').disabled = $('skip').disabled = true;
   $('sung').textContent = t('micOff'); $('needle').style.opacity = 0;
-  setStatus(t('stopped'), '');
+  setStatus(t('stopped'), ''); syncTrainerBtns();
 }
 let wave = null;
 function playTone(f, dur) {
@@ -1173,6 +1214,7 @@ function analyze(now) {
   if (cur) hist.push(cur);
   while (hist.length && hist[0].t < now - 7000) hist.shift();
   meter();
+  if (cfg.mode === 'range') return rangeTick(now);
   if (!target || noteState !== 'listen' && noteState !== 'bad') return;
   if (cur) { win.push(cur); lastV = now; } else if (now - lastV > 160) { win.length = 0; latch = null; }
   while (win.length && win[0].t < now - cfg.hold) win.shift();
@@ -1204,8 +1246,8 @@ function meter() {
   const nd = $('needle');
   if (!cur || performance.now() < pausedUntil) { nd.style.opacity = 0; $('sung').textContent = performance.now() < pausedUntil ? t('listenNow') : running ? t('waiting') : t('micOff'); return; }
   const n = simple(Math.round(cur.m));
-  $('sung').textContent = t('hear', { note: iso(label(n)), hz: iso(cur.f.toFixed(1)) }) + (target ? ' · ' + iso(`${(centsOf(cur.m) >= 0 ? '+' : '') + Math.round(centsOf(cur.m))} ¢`) : '');
-  if (!target) return;
+  $('sung').textContent = t('hear', { note: iso(label(n)), hz: iso(cur.f.toFixed(1)) }) + (target && cfg.mode !== 'range' ? ' · ' + iso(`${(centsOf(cur.m) >= 0 ? '+' : '') + Math.round(centsOf(cur.m))} ¢`) : '');
+  if (!target || cfg.mode === 'range') { nd.style.opacity = 0; return; }
   const c = Math.max(-100, Math.min(100, centsOf(cur.m)));
   nd.style.opacity = 1; nd.style.left = (50 + c / 2) + '%';
   nd.style.background = Math.abs(centsOf(cur.m)) <= cfg.tol ? C.ok : C.bad;
@@ -1296,7 +1338,7 @@ function refreshTexts() {
   $('helpList').innerHTML = t('helpList').map(x => `<li>${esc(x)}</li>`).join('');
   $('play').textContent = running ? t('stop') : t('start');
   buildSetup();
-  if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
+  if (cfg.mode === 'range' && rPhase) rangeShow(); else if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
   if (!running) { $('sung').textContent = t('micOff'); $('status').textContent = ''; }
   drawStaff();
 }
@@ -1304,7 +1346,61 @@ function refreshTexts() {
 /* ---------- Wire up ---------- */
 $('play').onclick = () => running ? stop() : start();
 $('listen').onclick = () => target && playTone(hz(target.m), 1.2);
-$('skip').onclick = () => { if (running) { stats.streak = 0; updStats(); advance(); } };
+$('skip').onclick = () => { if (!running) return; if (cfg.mode === 'range') return rangeNext(); stats.streak = 0; updStats(); advance(); };
+$('useRange').onclick = () => {
+  if (rLow === null || rHigh === null) return;
+  cfg.voice = 'custom'; cfg.clo = rLow; cfg.chi = Math.max(rHigh, rLow + 7); cfg.mode = 'iv'; save(CKEY, cfg);
+  buildSetup(); restartSeq(); setStatus(t('rSaved'), 'ok');
+};
+document.querySelectorAll('.stp').forEach(b => b.onclick = () => {
+  const d = Number(b.dataset.d);
+  if (b.dataset.k === 'clo') cfg.clo = Math.max(28, Math.min(cfg.chi - 7, cfg.clo + d)); else cfg.chi = Math.max(cfg.clo + 7, Math.min(96, cfg.chi + d));
+  save(CKEY, cfg); buildSetup(); restartSeq();
+});
+/* ---------- Range test ("My range" mode) ---------- */
+let rPhase = null, rLow = null, rHigh = null;
+function syncTrainerBtns() {
+  const rng = cfg.mode === 'range';
+  $('listen').hidden = rng; $('skipT').textContent = rng ? t('next') : t('skip');
+  $('skip').disabled = !running || (rng && (rPhase === 'done' || (rPhase === 'low' && rLow === null) || (rPhase === 'high' && rHigh === null)));
+}
+function rangeShow() {
+  if (rPhase === 'low' || rPhase === 'high') {
+    $('tSub').textContent = rPhase === 'low' ? t('rLow') : t('rHigh');
+    const v = rPhase === 'low' ? rLow : rHigh;
+    $('tName').textContent = v === null ? '—' : label(simple(v));
+    setStatus(v === null ? '' : t(rPhase === 'low' ? 'rLowest' : 'rHighest', { note: iso(label(simple(v))) }), '');
+  } else if (rPhase === 'done') {
+    const lo = simple(rLow), hi = simple(rHigh);
+    $('tName').textContent = label(lo) + '–' + label(hi); $('tSub').textContent = '';
+    setStatus(t('rResult', { lo: iso(label(lo)), hi: iso(label(hi)), voice: vName(closestVoice(rLow, rHigh)) }), 'ok');
+  }
+  syncTrainerBtns();
+}
+function closestVoice(lo, hi) {
+  let best = 'alt', bs = -1e9;
+  for (const [k, v] of Object.entries(VOICES)) { const s = Math.min(hi, v.hi) - Math.max(lo, v.lo) - 0.5 * Math.abs((lo + hi) / 2 - (v.lo + v.hi) / 2); if (s > bs) { bs = s; best = k; } }
+  return best;
+}
+function rangeStart() {
+  rPhase = 'low'; rLow = rHigh = null; prev = null; target = null; noteState = 'range'; win.length = 0;
+  $('useRange').hidden = true; $('staffWrap').className = ''; showViz(false); rangeShow(); drawStaff();
+}
+function rangeTick(now) {
+  if (rPhase !== 'low' && rPhase !== 'high') return;
+  if (cur) { win.push(cur); lastV = now; } else if (now - lastV > 160) win.length = 0;
+  while (win.length && win[0].t < now - cfg.hold) win.shift();
+  if (!win.length || now - win[0].t < cfg.hold - 70) return;
+  const ms = win.map(p => p.m).sort((a, b) => a - b), n = ms.length;
+  if (ms[Math.floor(n * 0.85)] - ms[Math.floor(n * 0.15)] > 0.6) return;
+  const v = Math.round(ms[n >> 1]);
+  if (rPhase === 'low' && (rLow === null || v < rLow)) { rLow = v; prev = null; target = simple(v); rangeShow(); drawStaff(); }
+  if (rPhase === 'high' && (rHigh === null || v > rHigh)) { rHigh = v; prev = simple(rLow); target = simple(v); rangeShow(); drawStaff(); }
+}
+function rangeNext() {
+  if (rPhase === 'low' && rLow !== null) { rPhase = 'high'; win.length = 0; rangeShow(); }
+  else if (rPhase === 'high' && rHigh !== null) { rPhase = 'done'; prev = simple(rLow); target = simple(rHigh); $('useRange').hidden = false; rangeShow(); drawStaff(); }
+}
 $('helpBtn').onclick = () => $('help').showModal();
 let scope = 'ex';
 function showPane(p) { scope = p; ['ex', 'score', 'app'].forEach(x => $('pane-' + x).hidden = x !== p); document.querySelectorAll('.stabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pane === p))); closeList(); }
@@ -1316,7 +1412,7 @@ $('exBtn').onclick = () => openSettings('ex');
 $('resetBtn').onclick = () => {
   stats.ok = stats.bad = stats.streak = stats.best = 0; updStats(); hist.length = 0; win.length = 0; latch = null;
   prev = null; target = null; buildScale(); showViz(cfg.viz === 'always');
-  if (running) advance(); else { noteState = 'idle'; $('staffWrap').className = ''; $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); drawStaff(); }
+  if (running) (cfg.mode === 'range' ? rangeStart() : advance()); else { noteState = 'idle'; $('staffWrap').className = ''; $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); drawStaff(); }
   setStatus(t('resetDone'), '');
 };
 /* ---------- Views (hash routing) ---------- */
