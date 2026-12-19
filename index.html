@@ -113,7 +113,7 @@ footer{padding:12px max(4vw,16px) 14px;color:var(--muted);font-size:.85rem;borde
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span><b>3.</b><span data-t="how3"></span></span></li>
   </ol>
  </div></div>
- <footer><span><span class="badge">Prototype v0.3.3 · 2026-12</span><span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span><span class="badge">Prototype v0.4 · 2026-12</span><span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -221,6 +221,7 @@ input[type=range]{width:100%;max-width:18rem;accent-color:var(--accent)}
    <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span data-t="grpVoice"></span></div>
    <div class="r"><span class="lab" data-t="voice"></span><div class="seg" id="g-voice"></div></div>
    <div class="r"><span class="lab" data-t="mode"></span><div class="seg" id="g-mode"></div></div>
+   <div class="r"><span class="lab" data-t="playback"></span><div class="seg" id="g-pb"></div></div>
   </section>
   <section class="grp">
    <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span id="contentTitle"></span></div>
@@ -231,7 +232,6 @@ input[type=range]{width:100%;max-width:18rem;accent-color:var(--accent)}
    <div id="scBox">
     <div class="r"><span class="lab"><span data-t="tonic"></span> · <span data-t="scale"></span></span><div class="two"><select id="tonic" data-ta="tonic"></select><select id="smode" data-ta="scale"></select></div></div>
     <div class="r"><span class="lab" data-t="pattern"></span><div class="seg" id="g-pat"></div></div>
-    <div class="r"><span class="lab" data-t="drone"></span><div><label class="tog"><input type="checkbox" id="drone"> <span data-t="drone"></span></label><label id="dvBox" class="tog"><span data-t="droneVol" hidden></span><input type="range" id="dvol" min="0" max="100" step="1" data-ta="droneVol"></label></div></div>
    </div>
   </section>
   <section class="grp">
@@ -244,7 +244,6 @@ input[type=range]{width:100%;max-width:18rem;accent-color:var(--accent)}
    <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span><span data-t="grpFeedback"></span></div>
    <div class="r"><span class="lab" data-t="onWrong"></span><div class="seg" id="g-onWrong"></div></div>
    <div class="r"><span class="lab" data-t="viz"></span><div class="seg" id="g-viz"></div></div>
-   <div class="r"><span class="lab"></span><label class="tog"><input type="checkbox" id="playEach"> <span data-t="playEach"></span></label></div>
   </section>
   <section class="grp app">
    <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span data-t="grpLang"></span></div>
@@ -714,6 +713,19 @@ Object.entries({
  zh: '先播放每个音（跟着重复）', hi: 'हर सुर पहले बजाएँ (ऐप के बाद दोहराएँ)', bn: 'প্রতিটি সুর আগে বাজান (অ্যাপের পরে পুনরাবৃত্তি করুন)',
  ar: 'اعزف كل نغمة أولًا (كرّرها بعد التطبيق)', ur: 'ہر سُر پہلے بجائیں (ایپ کے بعد دہرائیں)'
 }).forEach(([l, v]) => I18N[l].playEach = v);
+Object.entries({
+ en: ['Playback', 'First note only — read the rest', 'Every note — repeat after the app', 'In Scale mode the notes follow the chosen scale (Ionian, Dorian…), going up, down or at random.', 'Headphones help: the microphone then doesn\'t hear the notes the app plays.'],
+ pl: ['Odtwarzanie', 'Tylko pierwsza nuta — resztę czytasz z nut', 'Każda nuta — powtarzasz po aplikacji', 'W trybie Skala nuty idą po wybranej skali (jońska, dorycka…): w górę, w dół albo losowo.', 'Słuchawki pomagają: mikrofon nie słyszy wtedy nut granych przez aplikację.'],
+ es: ['Reproducción', 'Solo la primera nota: el resto lo lees', 'Cada nota: repite después de la app', 'En modo Escala las notas siguen la escala elegida (jónica, dórica…): hacia arriba, hacia abajo o al azar.', 'Los auriculares ayudan: así el micrófono no oye las notas que toca la app.'],
+ fr: ['Lecture', 'Seulement la première note : lisez la suite', 'Chaque note : répétez après l\'appli', 'En mode Gamme, les notes suivent la gamme choisie (ionienne, dorienne…) : en montant, en descendant ou au hasard.', 'Un casque aide : le micro n\'entend alors pas les notes jouées par l\'appli.'],
+ pt: ['Reprodução', 'Só a primeira nota: leia o resto', 'Cada nota: repita depois do app', 'No modo Escala, as notas seguem a escala escolhida (jônia, dórica…): subindo, descendo ou ao acaso.', 'Fones de ouvido ajudam: assim o microfone não ouve as notas tocadas pelo app.'],
+ id: ['Pemutaran', 'Hanya not pertama — sisanya dibaca', 'Setiap not — ulangi setelah aplikasi', 'Dalam mode Tangga nada, not mengikuti tangga nada pilihan (Ionian, Dorian…): naik, turun, atau acak.', 'Headphone membantu: mikrofon tidak menangkap not yang dimainkan aplikasi.'],
+ zh: ['播放', '只播放第一个音——其余看谱唱', '每个音——跟着重复', '在音阶模式中，音符按所选音阶（伊奥尼亚、多利亚……）上行、下行或随机进行。', '戴耳机更好：麦克风不会听到应用播放的音。'],
+ hi: ['प्लेबैक', 'सिर्फ़ पहला सुर — बाकी स्वरलिपि से पढ़ें', 'हर सुर — ऐप के बाद दोहराएँ', 'स्केल मोड में सुर चुने गए स्केल (आयोनियन, डोरियन…) के अनुसार ऊपर, नीचे या यादृच्छिक क्रम में चलते हैं।', 'हेडफ़ोन मदद करते हैं: तब माइक्रोफ़ोन ऐप द्वारा बजाए गए सुर नहीं सुनता।'],
+ bn: ['প্লেব্যাক', 'শুধু প্রথম সুর — বাকিটা স্বরলিপি দেখে', 'প্রতিটি সুর — অ্যাপের পরে পুনরাবৃত্তি', 'স্কেল মোডে সুরগুলো বেছে নেওয়া স্কেল (আয়োনিয়ান, ডোরিয়ান…) অনুযায়ী উপরে, নিচে বা এলোমেলোভাবে চলে।', 'হেডফোন সাহায্য করে: তখন মাইক্রোফোন অ্যাপের বাজানো সুর শোনে না।'],
+ ar: ['التشغيل', 'النغمة الأولى فقط — اقرأ الباقي من المدرج', 'كل نغمة — كرّرها بعد التطبيق', 'في وضع السلّم تتبع النغمات السلّم المختار (أيوني، دوري…) صعودًا أو هبوطًا أو عشوائيًا.', 'سماعات الرأس تساعد: لا يلتقط الميكروفون حينها النغمات التي يعزفها التطبيق.'],
+ ur: ['پلے بیک', 'صرف پہلا سُر — باقی نوٹس سے پڑھیں', 'ہر سُر — ایپ کے بعد دہرائیں', 'اسکیل موڈ میں سُر منتخب اسکیل (آیونین، ڈورین…) کے مطابق اوپر، نیچے یا بے ترتیب چلتے ہیں۔', 'ہیڈفون مدد دیتے ہیں: پھر مائیکروفون ایپ کے بجائے گئے سُر نہیں سنتا۔']
+}).forEach(([l, v]) => { const d = I18N[l]; d.playback = v[0]; d.pbFirst = v[1]; d.pbEach = v[2]; d.helpList = d.helpList.slice(); d.helpList[4] = v[3]; d.helpList[5] = v[4]; });
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
@@ -822,11 +834,12 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- Settings (persisted) ---------- */
 const CKEY = 'proto:interwaly:cfg', UKEY = 'proto:interwaly:settings';
-const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', drone: true, dvol: 35, onWrong: 'wait', playEach: false, tol: 35, hold: 500, viz: 'wrong', octave: false };
+const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', onWrong: 'wait', pb: 'first', tol: 35, hold: 500, viz: 'wrong', octave: false };
 const UDEF = { lang: '', nn: 'auto', scheme: 'auto', mood: 'default', scale: 1, density: 'comfortable', motion: 'auto', contrast: 'standard' };
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let cfg = load(CKEY, CDEF), ui = load(UKEY, UDEF);
+if (cfg.playEach) cfg.pb = 'each'; delete cfg.playEach; delete cfg.drone; delete cfg.dvol;
 
 function applyUI() {
   ui.scheme === 'auto' ? root.removeAttribute('data-scheme') : root.dataset.scheme = ui.scheme;
@@ -870,12 +883,9 @@ function buildSetup() {
   $('tonic').value = cfg.tonic; $('smode').value = cfg.smode;
   $('tonic').onchange = () => { cfg.tonic = Number($('tonic').value); re(); };
   $('smode').onchange = () => { cfg.smode = $('smode').value; re(); };
-  $('drone').checked = cfg.drone; $('dvol').value = cfg.dvol; $('octave').checked = cfg.octave;
-  $('drone').onchange = () => { cfg.drone = $('drone').checked; save(CKEY, cfg); syncBoxes(); updateDrone(); };
-  $('dvol').oninput = () => { cfg.dvol = Number($('dvol').value); save(CKEY, cfg); updateDrone(); };
+  $('octave').checked = cfg.octave;
+  seg('g-pb', [['first', t('pbFirst')], ['each', t('pbEach')]], cfg, 'pb', () => save(CKEY, cfg));
   $('octave').onchange = () => { cfg.octave = $('octave').checked; save(CKEY, cfg); };
-  $('playEach').checked = cfg.playEach;
-  $('playEach').onchange = () => { cfg.playEach = $('playEach').checked; save(CKEY, cfg); };
   syncBoxes(); setZone();
 
   $('lang').innerHTML = Object.entries(I18N).map(([k, d]) => `<option value="${k}">${d._name}</option>`).join('');
@@ -891,16 +901,16 @@ function buildSetup() {
 function syncBoxes() {
   $('ivBox').classList.toggle('hide', cfg.mode !== 'iv');
   $('scBox').classList.toggle('hide', cfg.mode !== 'sc');
-  $('dvBox').classList.toggle('hide', !cfg.drone);
   $('contentTitle').textContent = cfg.mode === 'iv' ? t('intervals') : t('scale');
 }
 
 /* ---------- Sequence ---------- */
-let target = null, prev = null, info = () => '', scaleSeq = [], scaleIdx = 0, wrongsThisNote = 0;
+let fresh = false, target = null, prev = null, info = () => '', scaleSeq = [], scaleIdx = 0, wrongsThisNote = 0;
 const V = () => VOICES[cfg.voice];
 function startNote() {
   const v = V(), lo = v.lo + 3, hi = v.hi - 5, nat = [];
   for (let m = lo; m <= hi; m++) if (NAT.includes(m % 12)) nat.push(m);
+  fresh = true;
   return simple(rnd(nat));
 }
 function nextIv() {
@@ -945,14 +955,16 @@ function restartSeq() {
   if (running) advance(); else { drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); }
 }
 function advance() {
-  prev = target; target = cfg.mode === 'iv' ? nextIv() : nextSc();
+  prev = target; fresh = false; target = cfg.mode === 'iv' ? nextIv() : nextSc();
+  if (cfg.mode === 'sc' && !prev) fresh = true;
   noteState = 'listen'; wrongsThisNote = 0; latch = null; win.length = 0;
   showTarget();
   setStatus(t('sing'), '');
   $('staffWrap').className = '';
   if (cfg.viz !== 'always') showViz(false);
   drawStaff();
-  if (running && cfg.playEach) setTimeout(() => running && target && playTone(hz(target.m), 1.0), 150);
+  if (running && (cfg.pb === 'each' || fresh)) setTimeout(() => running && target && playTone(hz(target.m), 1.0), 150);
+  fresh = false;
 }
 
 /* ---------- Staff (VexFlow) ---------- */
@@ -1016,7 +1028,6 @@ async function start() {
   await calibrate();
   if (!running) return;
   prev = null; target = null; advance();
-  if (cfg.mode === 'iv' && !cfg.playEach) playTone(hz(target.m), 1.0);
   showViz(cfg.viz === 'always');
   raf = requestAnimationFrame(tick);
 }
@@ -1053,25 +1064,7 @@ function playTone(f, dur) {
   pausedUntil = performance.now() + dur * 1000 + 300; win.length = 0;
 }
 let droneM = [];
-function updateDrone() {
-  const want = running && cfg.mode === 'sc' && cfg.drone;
-  if (!want) { stopDrone(); return; }
-  const pc = ((tonicM % 12) + 12) % 12; let d = V().lo - 5; while (((d % 12) + 12) % 12 !== pc) d++;
-  const vol = cfg.dvol / 100 * 0.22;
-  if (droneNodes && droneNodes.m === d) { droneNodes.g.gain.setTargetAtTime(vol, ac.currentTime, 0.1); return; }
-  stopDrone();
-  /* soft organ-like drone: tonic + fifth, a few gentle harmonics, slightly detuned pairs for warmth */
-  const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
-  g.gain.value = 0; g.gain.setTargetAtTime(vol, ac.currentTime, 0.4);
-  const dw = ac.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.35, 0.12, 0.05]));
-  const os = [];
-  [[d, 1], [d + 7, 0.6]].forEach(([m, a]) => [-3, 3].forEach(ct => {
-    const o = ac.createOscillator(), og = ac.createGain(); o.setPeriodicWave(dw); o.frequency.value = hz(m); o.detune.value = ct;
-    og.gain.value = a * 0.5; o.connect(og); og.connect(lp); o.start(); os.push(o);
-  }));
-  lp.connect(g); g.connect(ac.destination);
-  droneNodes = { g, os, m: d }; droneM = [d, d + 7];
-}
+function updateDrone() { stopDrone(); }
 function stopDrone() {
   if (!droneNodes) return; const { g, os } = droneNodes, t = ac.currentTime;
   g.gain.setTargetAtTime(0, t, 0.08); os.forEach(o => o.stop(t + 0.5)); droneNodes = null; droneM = [];
