@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval Trainer</title>
+<meta name="description" content="Practise singing intervals and scales. The app listens through your microphone, detects your pitch and shows whether you hit the note. Available in 11 languages.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfaf7,#0f1013);--surface:light-dark(#ffffff,#181a1f);--sunk:light-dark(#f1efe9,#121317);
+ --ink:light-dark(#17161a,#eceaf0);--muted:light-dark(#5d5a66,#a5a2ae);--line:light-dark(#dedad2,#2a2c33);
+ --accent:light-dark(#3f36c9,#9d97ff);--on-accent:light-dark(#fff,#0f0d2a);
+ --ok:light-dark(#13803d,#4ade80);--bad:light-dark(#c62828,#ff6b6b);--okbg:light-dark(#e3f5e9,#10291a);--badbg:light-dark(#fde7e7,#341517);
+ --scale:1;--gap:16px;--r:14px}
+:root[data-mood=calm]{--accent:light-dark(#0f766e,#5eead4);--bg:light-dark(#f5faf9,#0e1414);--sunk:light-dark(#e8f2f0,#111a19)}
+:root[data-mood=vivid]{--accent:light-dark(#c0158f,#ff7ad9);--bg:light-dark(#fff8fb,#140e13);--sunk:light-dark(#fbe9f2,#1c121a)}
+:root[data-mood=night]{color-scheme:dark;--bg:#0a0b10;--surface:#13151c;--sunk:#0e1016;--ink:#e8e6f0;--muted:#9a97a8;--line:#262a35;--accent:#8fa3ff;--on-accent:#0a0b10;--ok:#4ade80;--bad:#ff6b6b;--okbg:#10291a;--badbg:#341517}
+:root:root[data-scheme=light]{color-scheme:light}:root:root[data-scheme=dark]{color-scheme:dark}
+:root[data-mood=night]{color-scheme:dark!important}
+:root[data-density=compact]{--gap:10px}
+:root[data-contrast=high]{--muted:var(--ink);--line:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(16px*var(--scale))}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){:root:not([data-motion=on]) *{animation:none!important;transition:none!important}}
+:root[data-motion=off] *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+header h1{font-size:clamp(1.3rem,3vw,1.7rem);line-height:1.05;margin:0;font-weight:800}
+header p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+header .sp{flex:1}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center}
+.icon svg{width:22px;height:22px}
+</style>
+<header>
+ <div><h1>Interval Trainer</h1><p data-t="appSub"></p></div>
+ <div class="sp"></div>
+ <button class="icon" id="helpBtn" data-ta="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
+ <button class="icon" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<style>
+main{display:grid;gap:var(--gap);padding:var(--gap) max(4vw,16px) 28px;max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--gap)}
+#stage{display:grid;gap:12px}
+#staffWrap{background:var(--sunk);border-radius:12px;padding:8px 6px 0;color:var(--ink);transition:background .25s}
+#staffWrap.ok{background:var(--okbg)}#staffWrap.bad{background:var(--badbg)}
+#staff{width:100%;min-height:170px}
+#staff svg{display:block;margin:0 auto}
+.target{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#tName{font-size:clamp(2.2rem,7vw,3.2rem);font-weight:800;line-height:1}
+#tSub{color:var(--muted);font-size:1rem}
+#status{min-height:1.6em;font-weight:600}
+#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+.meter{position:relative;height:36px;border-radius:10px;background:var(--sunk);overflow:hidden}
+.meter .zone{position:absolute;top:0;bottom:0;background:var(--okbg);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.meter .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ok)}
+.meter .needle{position:absolute;top:4px;bottom:4px;width:6px;margin-left:-3px;border-radius:3px;background:var(--muted);left:50%;opacity:0;transition:left .06s linear}
+.meter .lab{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:.8rem;color:var(--muted);pointer-events:none}
+#sung{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;font-size:1.1rem;padding:0 28px}
+.btn[disabled]{opacity:.45;cursor:default}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+.stats b{color:var(--ink);font-size:1.25rem;font-variant-numeric:tabular-nums}
+#viz{display:none;gap:6px}
+#viz.show{display:grid}
+#vc{width:100%;height:260px;display:block;border-radius:12px;background:var(--sunk)}
+#vread{font-variant-numeric:tabular-nums;font-size:.95rem}
+.hint{color:var(--muted);font-size:.85rem;margin:0}
+</style>
+<main>
+<section class="card" id="stage">
+ <div id="staffWrap" dir="ltr"><div id="staff" aria-hidden="true"></div></div>
+ <div class="target"><span id="tName">—</span><span id="tSub"></span></div>
+ <div id="status" role="status" aria-live="polite"></div>
+ <div class="meter" id="meter" aria-hidden="true" dir="ltr"><div class="zone" id="zone"></div><div class="mid"></div><div class="needle" id="needle"></div><div class="lab"><span data-t="low"></span><span data-t="high"></span></div></div>
+ <div id="sung"></div>
+ <div id="viz">
+  <canvas id="vc" dir="ltr"></canvas>
+  <div id="vread"></div>
+ </div>
+ <div class="row">
+  <button class="btn primary" id="play" data-t="start"></button>
+  <button class="btn" id="listen" disabled data-t="listen"></button>
+  <button class="btn" id="skip" disabled data-t="skip"></button>
+ </div>
+ <div class="stats"><span><span data-t="sOk"></span> <b id="sOk">0</b></span><span><span data-t="sBad"></span> <b id="sBad">0</b></span><span><span data-t="sStreak"></span> <b id="sStreak">0</b></span><span><span data-t="sBest"></span> <b id="sBest">0</b></span></div>
+ <p class="hint" data-t="hint"></p>
+</section>
+
+<style>
+#setup{display:grid;gap:18px}
+#setup h2{margin:0;font-size:1.15rem}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label,.chip{position:relative;cursor:pointer}
+.seg input,.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span,.chip span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.95rem}
+.seg span small{color:var(--muted);font-size:.78rem;unicode-bidi:isolate;direction:ltr}
+.seg input:checked+span,.chip input:checked+span{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.seg input:checked+span small{color:inherit;opacity:.8}
+.seg input:focus-visible+span,.chip input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.hide{display:none!important}
+</style>
+<aside class="card" id="setup">
+ <h2 data-t="exercise"></h2>
+ <fieldset><legend data-t="voice"></legend><div class="seg" id="g-voice"></div></fieldset>
+ <fieldset><legend data-t="mode"></legend><div class="seg" id="g-mode"></div></fieldset>
+ <div id="ivBox" class="fieldgroup" style="display:grid;gap:18px">
+  <fieldset><legend data-t="intervals"></legend><div class="seg" id="g-ivs"></div></fieldset>
+  <fieldset><legend data-t="direction"></legend><div class="seg" id="g-dir"></div></fieldset>
+ </div>
+ <div id="scBox" style="display:grid;gap:18px">
+  <div class="two">
+   <label><span data-t="tonic"></span><br><select id="tonic"></select></label>
+   <label><span data-t="scale"></span><br><select id="smode"></select></label>
+  </div>
+  <fieldset><legend data-t="pattern"></legend><div class="seg" id="g-pat"></div></fieldset>
+  <label class="tog"><input type="checkbox" id="drone"> <span data-t="drone"></span></label>
+  <label id="dvBox"><span data-t="droneVol"></span><input type="range" id="dvol" min="0" max="100" step="1"></label>
+ </div>
+ <fieldset><legend data-t="onWrong"></legend><div class="seg" id="g-onWrong"></div></fieldset>
+ <fieldset><legend data-t="accuracy"></legend><div class="seg" id="g-tol"></div></fieldset>
+ <fieldset><legend data-t="hold"></legend><div class="seg" id="g-hold"></div></fieldset>
+ <fieldset><legend data-t="viz"></legend><div class="seg" id="g-viz"></div></fieldset>
+ <label class="tog"><input type="checkbox" id="octave"> <span data-t="octave"></span></label>
+</aside>
+</main>
+
+<style>
+footer{padding:18px max(4vw,16px) 28px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-right:8px}
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);max-width:min(560px,92vw);width:100%;padding:20px}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h2{margin:0 0 10px;font-size:1.25rem}
+dialog ul{padding-left:1.2em;margin:0 0 14px}
+dialog li{margin:6px 0}
+.dlg{display:grid;gap:18px}
+.dlgfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+</style>
+<footer><span><span class="badge">Prototype v0.2.1 · 2026-12</span><span data-t="privacy"></span></span><span><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+
+<dialog id="help">
+ <h2 data-t="helpTitle"></h2>
+ <ul id="helpList"></ul>
+ <div class="dlgfoot"><span class="hint" data-t="saved"></span><button class="btn" data-close data-t="close"></button></div>
+</dialog>
+
+<dialog id="settings">
+ <div class="dlg">
+  <h2 data-t="setTitle"></h2>
+  <label><span data-t="language"></span><br><select id="lang"></select></label>
+  <fieldset><legend data-t="noteNames"></legend><div class="seg" id="u-nn"></div></fieldset>
+  <fieldset><legend data-t="theme"></legend><div class="seg" id="u-scheme"></div></fieldset>
+  <fieldset><legend data-t="mood"></legend><div class="seg" id="u-mood"></div></fieldset>
+  <fieldset><legend data-t="textSize"></legend><div class="seg" id="u-scale"></div></fieldset>
+  <fieldset><legend data-t="density"></legend><div class="seg" id="u-density"></div></fieldset>
+  <fieldset><legend data-t="motion"></legend><div class="seg" id="u-motion"></div></fieldset>
+  <fieldset><legend data-t="contrast"></legend><div class="seg" id="u-contrast"></div></fieldset>
+  <div class="dlgfoot"><button class="link" id="uReset" data-t="reset"></button><button class="btn" data-close data-t="done"></button></div>
+ </div>
+</dialog>
+
+<div aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+ <span id="c-ink" style="color:var(--ink)"></span><span id="c-muted" style="color:var(--muted)"></span><span id="c-line" style="color:var(--line)"></span>
+ <span id="c-ok" style="color:var(--ok)"></span><span id="c-bad" style="color:var(--bad)"></span><span id="c-accent" style="color:var(--accent)"></span><span id="c-sunk" style="color:var(--sunk)"></span>
+</div>
+
+<script>
+const I18N = {
+en: {
+ _name: 'English', appSub: 'Sing the notes on the staff — the app listens and checks your pitch.',
+ help: 'Help', settings: 'Settings', start: '▶ Start', stop: '■ Stop', listen: 'Hear the note', skip: 'Skip',
+ sOk: 'Correct', sBad: 'Mistakes', sStreak: 'Streak', sBest: 'Best',
+ hint: 'Works best with headphones in a quiet room. On first start the browser asks for microphone access.',
+ micOff: 'Microphone off', chooseVoice: 'Choose your voice and press Start', pressStart: 'Press Start', low: 'too low', high: 'too high',
+ exercise: 'Exercise', voice: 'Your voice', mode: 'Mode', modeIv: 'Intervals', modeSc: 'Scale', intervals: 'Intervals', direction: 'Direction',
+ up: 'Up', down: 'Down', both: 'Both', tonic: 'Tonic', scale: 'Scale', pattern: 'Pattern', patUpDown: 'Up and down', patUp: 'Up only', patRand: 'Random in scale',
+ drone: 'Drone in the background', droneVol: 'Drone volume', onWrong: 'When a note is wrong', wait: 'Turn red and wait', play: 'Play the correct note',
+ accuracy: 'Accuracy', strict: 'Strict', normal: 'Normal', lenient: 'Lenient', hold: 'How long to hold the note', short: 'Short', medium: 'Medium', long: 'Long',
+ viz: 'Pitch chart', onError: 'On mistakes', always: 'Always', octave: 'Accept the same note in another octave',
+ voices: ['Soprano', 'Alto', 'Tenor', 'Baritone', 'Bass'],
+ modes: ['Ionian (major)', 'Dorian', 'Phrygian', 'Lydian', 'Mixolydian', 'Aeolian (minor)', 'Locrian'],
+ iv: ['minor second', 'major second', 'minor third', 'major third', 'perfect fourth', 'tritone', 'perfect fifth', 'minor sixth', 'major sixth', 'minor seventh', 'major seventh', 'octave'],
+ privacy: 'Audio is analysed only in your browser and never sent anywhere.', method: 'Pitch detection: McLeod method (NSDF)', mt: 'Translations are machine-generated.',
+ helpTitle: 'How to practise',
+ helpList: ['Choose your voice — the notes stay in its comfortable range.',
+  'Press Start and allow the microphone. Stay quiet for a second while the app measures background noise.',
+  'Sing the note on the staff and hold it. When you hit it, the note turns green and the next one appears.',
+  'If you miss, the note turns red and the chart shows where the target is and where your voice is. You can also have the app play the correct note.',
+  'In Scale mode the notes follow the chosen scale (Ionian, Dorian…), with an optional drone in the background.',
+  'Headphones help: the microphone then doesn\'t hear the hints or the drone.'],
+ saved: 'Settings are saved in this browser.', close: 'Close', setTitle: 'Settings', language: 'Language', noteNames: 'Note names', nnAuto: 'Auto',
+ theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark', mood: 'Mood', moodDefault: 'Default', calm: 'Calm', vivid: 'Vivid', night: 'Night',
+ textSize: 'Text size', density: 'Density', comfortable: 'Comfortable', compact: 'Compact', motion: 'Animations', on: 'On', off: 'Off',
+ contrast: 'Contrast', standard: 'Standard', highC: 'High', reset: 'Restore defaults', done: 'Done',
+ sing: 'Sing and hold the note', good: 'Correct! ✓', calib: 'Quiet please… measuring background noise', stopped: 'Stopped',
+ startNote: 'Starting note', newStart: 'New starting note', degree: 'degree {n}', random: 'random',
+ wrongMsg: '{dir} by {amt} — I hear {note}', tooLow: 'Too low', tooHigh: 'Too high', semi: { one: '{n} semitone', other: '{n} semitones' },
+ hear: 'I hear {note} · {hz} Hz', waiting: 'Sing — waiting for your voice', listenNow: 'Listen…',
+ target: 'Target', you: 'You', onPitch: 'on pitch', vizPrompt: 'sing to see your trace',
+ errHttps: 'The microphone only works over https:// or localhost.', errNoMic: 'This browser does not provide microphone access.',
+ errBlocked: 'The microphone is blocked for this page. Tap the icon next to the address (or Site settings) and allow the microphone.',
+ errInApp: 'This browser refused the microphone without asking. Open the page in Chrome or Safari via an https:// address, not in a file preview.',
+ errDenied: 'No microphone permission. Check the site permissions and whether the browser may use the microphone in your phone\'s settings.',
+ errMic: 'Could not start the microphone ({e}).', errVex: 'Could not load the notation library.'
+},
+zh: {
+ _name: '中文', appSub: '唱出五线谱上的音符——应用会聆听并判断你的音高。',
+ help: '帮助', settings: '设置', start: '▶ 开始', stop: '■ 停止', listen: '试听音符', skip: '跳过',
+ sOk: '正确', sBad: '错误', sStreak: '连对', sBest: '最佳',
+ hint: '建议戴耳机并在安静的房间使用。首次开始时，浏览器会请求麦克风权限。',
+ micOff: '麦克风已关闭', chooseVoice: '选择声部，然后点“开始”', pressStart: '点“开始”', low: '偏低', high: '偏高',
+ exercise: '练习', voice: '你的声部', mode: '模式', modeIv: '音程', modeSc: '音阶', intervals: '音程', direction: '方向',
+ up: '上行', down: '下行', both: '上下行', tonic: '主音', scale: '音阶', pattern: '走向', patUpDown: '上行再下行', patUp: '仅上行', patRand: '音阶内随机',
+ drone: '背景持续音', droneVol: '持续音音量', onWrong: '唱错时', wait: '变红并等待', play: '播放正确音',
+ accuracy: '精度', strict: '严格', normal: '标准', lenient: '宽松', hold: '需保持音的时长', short: '短', medium: '中', long: '长',
+ viz: '音高图', onError: '出错时', always: '始终', octave: '接受其他八度的同名音',
+ voices: ['女高音', '女低音', '男高音', '男中音', '男低音'],
+ modes: ['伊奥尼亚（大调）', '多利亚', '弗里几亚', '利底亚', '混合利底亚', '爱奥利亚（小调）', '洛克里亚'],
+ iv: ['小二度', '大二度', '小三度', '大三度', '纯四度', '三全音', '纯五度', '小六度', '大六度', '小七度', '大七度', '纯八度'],
+ privacy: '声音只在你的浏览器中分析，不会上传。', method: '音高检测：McLeod 方法（NSDF）', mt: '界面为机器翻译。',
+ helpTitle: '如何练习',
+ helpList: ['选择你的声部——音符会落在舒适的音域内。', '点“开始”并允许使用麦克风。请安静一秒，应用会测量背景噪音。',
+  '唱出五线谱上的音并保持。唱对时音符变绿，并出现下一个音。', '唱错时音符变红，图表会显示目标音高和你的音高。你也可以让应用播放正确的音。',
+  '在音阶模式中，音符按所选音阶（伊奥尼亚、多利亚……）进行，可选背景持续音。', '戴耳机更好：麦克风不会听到提示音和持续音。'],
+ saved: '设置保存在此浏览器中。', close: '关闭', setTitle: '设置', language: '语言', noteNames: '音名', nnAuto: '自动',
+ theme: '主题', auto: '自动', light: '浅色', dark: '深色', mood: '风格', moodDefault: '默认', calm: '平静', vivid: '鲜明', night: '夜间',
+ textSize: '文字大小', density: '密度', comfortable: '宽松', compact: '紧凑', motion: '动画', on: '开启', off: '关闭',
+ contrast: '对比度', standard: '标准', highC: '高', reset: '恢复默认', done: '完成',
+ sing: '唱出并保持这个音', good: '正确！✓', calib: '请保持安静……正在测量背景噪音', stopped: '已停止',
+ startNote: '起始音', newStart: '新的起始音', degree: '第 {n} 级', random: '随机',
+ wrongMsg: '{dir} {amt}——听到的是 {note}', tooLow: '偏低', tooHigh: '偏高', semi: { other: '{n} 个半音' },
+ hear: '听到 {note} · {hz} Hz', waiting: '请唱——等待你的声音', listenNow: '请听……',
+ target: '目标', you: '你', onPitch: '音准', vizPrompt: '唱出声音即可看到轨迹',
+ errHttps: '麦克风只能在 https:// 或 localhost 下使用。', errNoMic: '此浏览器不支持麦克风。',
+ errBlocked: '此页面的麦克风已被阻止。点按地址旁的图标（或网站设置）并允许麦克风。',
+ errInApp: '此浏览器未经询问就拒绝了麦克风。请在 Chrome 或 Safari 中通过 https:// 地址打开页面，而不是在文件预览中打开。',
+ errDenied: '没有麦克风权限。请检查网站权限，以及手机设置中浏览器能否使用麦克风。',
+ errMic: '无法开启麦克风（{e}）。', errVex: '无法加载记谱库。'
+},
+hi: {
+ _name: 'हिन्दी', appSub: 'स्टाफ़ पर दिखे सुर गाइए — ऐप सुनकर आपकी सुर-शुद्धता जाँचता है।',
+ help: 'मदद', settings: 'सेटिंग्स', start: '▶ शुरू करें', stop: '■ रोकें', listen: 'सुर सुनें', skip: 'छोड़ें',
+ sOk: 'सही', sBad: 'गलत', sStreak: 'लगातार', sBest: 'सर्वश्रेष्ठ',
+ hint: 'हेडफ़ोन लगाकर शांत कमरे में सबसे अच्छा काम करता है। पहली बार शुरू करने पर ब्राउज़र माइक्रोफ़ोन की अनुमति माँगेगा।',
+ micOff: 'माइक्रोफ़ोन बंद है', chooseVoice: 'अपनी आवाज़ चुनें और “शुरू करें” दबाएँ', pressStart: '“शुरू करें” दबाएँ', low: 'बहुत नीचा', high: 'बहुत ऊँचा',
+ exercise: 'अभ्यास', voice: 'आपकी आवाज़', mode: 'मोड', modeIv: 'अंतराल', modeSc: 'स्केल', intervals: 'अंतराल', direction: 'दिशा',
+ up: 'ऊपर', down: 'नीचे', both: 'दोनों', tonic: 'मूल सुर (टॉनिक)', scale: 'स्केल', pattern: 'क्रम', patUpDown: 'ऊपर और नीचे', patUp: 'केवल ऊपर', patRand: 'स्केल में यादृच्छिक',
+ drone: 'पृष्ठभूमि में आधार स्वर (ड्रोन)', droneVol: 'ड्रोन की आवाज़', onWrong: 'सुर गलत होने पर', wait: 'लाल करें और रुकें', play: 'सही सुर बजाएँ',
+ accuracy: 'सटीकता', strict: 'सख़्त', normal: 'सामान्य', lenient: 'नरम', hold: 'सुर कितनी देर रोकें', short: 'कम', medium: 'मध्यम', long: 'ज़्यादा',
+ viz: 'सुर चार्ट', onError: 'गलती पर', always: 'हमेशा', octave: 'दूसरे सप्तक में वही सुर स्वीकार करें',
+ voices: ['सोप्रानो', 'ऑल्टो', 'टेनर', 'बैरिटोन', 'बास'],
+ modes: ['आयोनियन (मेजर)', 'डोरियन', 'फ्रिजियन', 'लिडियन', 'मिक्सोलिडियन', 'एओलियन (माइनर)', 'लोक्रियन'],
+ iv: ['लघु द्वितीय', 'दीर्घ द्वितीय', 'लघु तृतीय', 'दीर्घ तृतीय', 'शुद्ध चतुर्थ', 'ट्राइटोन', 'शुद्ध पंचम', 'लघु षष्ठ', 'दीर्घ षष्ठ', 'लघु सप्तम', 'दीर्घ सप्तम', 'सप्तक'],
+ privacy: 'आवाज़ का विश्लेषण सिर्फ़ आपके ब्राउज़र में होता है और कहीं भेजा नहीं जाता।', method: 'सुर पहचान: मैक्लिओड विधि (NSDF)', mt: 'अनुवाद मशीन से किया गया है।',
+ helpTitle: 'अभ्यास कैसे करें',
+ helpList: ['अपनी आवाज़ चुनें — सुर उसकी आरामदायक रेंज में रहेंगे।',
+  '“शुरू करें” दबाएँ और माइक्रोफ़ोन की अनुमति दें। एक सेकंड चुप रहें, ऐप पृष्ठभूमि का शोर मापता है।',
+  'स्टाफ़ पर दिखा सुर गाएँ और रोककर रखें। सही होने पर सुर हरा हो जाता है और अगला दिखता है।',
+  'गलत होने पर सुर लाल हो जाता है और चार्ट दिखाता है कि लक्ष्य कहाँ है और आपकी आवाज़ कहाँ। ऐप सही सुर बजा भी सकता है।',
+  'स्केल मोड में सुर चुने गए स्केल (आयोनियन, डोरियन…) के अनुसार चलते हैं, पृष्ठभूमि में वैकल्पिक ड्रोन के साथ।',
+  'हेडफ़ोन मदद करते हैं: तब माइक्रोफ़ोन संकेत और ड्रोन नहीं सुनता।'],
+ saved: 'सेटिंग्स इसी ब्राउज़र में सहेजी जाती हैं।', close: 'बंद करें', setTitle: 'सेटिंग्स', language: 'भाषा', noteNames: 'सुरों के नाम', nnAuto: 'स्वतः',
+ theme: 'थीम', auto: 'स्वतः', light: 'हल्की', dark: 'गहरी', mood: 'मूड', moodDefault: 'डिफ़ॉल्ट', calm: 'शांत', vivid: 'चटकीला', night: 'रात',
+ textSize: 'अक्षरों का आकार', density: 'घनत्व', comfortable: 'खुला', compact: 'सघन', motion: 'एनिमेशन', on: 'चालू', off: 'बंद',
+ contrast: 'कंट्रास्ट', standard: 'सामान्य', highC: 'ऊँचा', reset: 'डिफ़ॉल्ट पर लौटें', done: 'हो गया',
+ sing: 'सुर गाएँ और रोककर रखें', good: 'सही! ✓', calib: 'कृपया शांत रहें… पृष्ठभूमि का शोर मापा जा रहा है', stopped: 'रुका हुआ',
+ startNote: 'शुरुआती सुर', newStart: 'नया शुरुआती सुर', degree: 'स्वर {n}', random: 'यादृच्छिक',
+ wrongMsg: '{amt} {dir} — सुनाई दिया {note}', tooLow: 'नीचा', tooHigh: 'ऊँचा', semi: { other: '{n} सेमीटोन' },
+ hear: 'सुनाई दिया {note} · {hz} Hz', waiting: 'गाइए — आपकी आवाज़ का इंतज़ार है', listenNow: 'सुनिए…',
+ target: 'लक्ष्य', you: 'आप', onPitch: 'सही सुर', vizPrompt: 'अपनी रेखा देखने के लिए गाइए',
+ errHttps: 'माइक्रोफ़ोन सिर्फ़ https:// या localhost पर काम करता है।', errNoMic: 'यह ब्राउज़र माइक्रोफ़ोन की सुविधा नहीं देता।',
+ errBlocked: 'इस पेज के लिए माइक्रोफ़ोन ब्लॉक है। पते के पास वाले आइकन (या साइट सेटिंग्स) पर टैप करें और माइक्रोफ़ोन की अनुमति दें।',
+ errInApp: 'इस ब्राउज़र ने बिना पूछे माइक्रोफ़ोन से मना कर दिया। पेज को फ़ाइल प्रीव्यू में नहीं, बल्कि Chrome या Safari में https:// पते से खोलें।',
+ errDenied: 'माइक्रोफ़ोन की अनुमति नहीं है। साइट की अनुमतियाँ और फ़ोन की सेटिंग्स में ब्राउज़र की माइक्रोफ़ोन अनुमति जाँचें।',
+ errMic: 'माइक्रोफ़ोन चालू नहीं हो सका ({e})।', errVex: 'स्वरलिपि लाइब्रेरी लोड नहीं हो सकी।'
+},
+es: {
+ _name: 'Español', appSub: 'Canta las notas del pentagrama: la app escucha y evalúa tu afinación.',
+ help: 'Ayuda', settings: 'Ajustes', start: '▶ Empezar', stop: '■ Parar', listen: 'Escuchar la nota', skip: 'Saltar',
+ sOk: 'Aciertos', sBad: 'Errores', sStreak: 'Racha', sBest: 'Mejor',
+ hint: 'Funciona mejor con auriculares y en un lugar silencioso. Al empezar, el navegador pedirá acceso al micrófono.',
+ micOff: 'Micrófono apagado', chooseVoice: 'Elige tu voz y pulsa Empezar', pressStart: 'Pulsa Empezar', low: 'muy grave', high: 'muy agudo',
+ exercise: 'Ejercicio', voice: 'Tu voz', mode: 'Modo', modeIv: 'Intervalos', modeSc: 'Escala', intervals: 'Intervalos', direction: 'Dirección',
+ up: 'Ascendente', down: 'Descendente', both: 'Ambas', tonic: 'Tónica', scale: 'Escala', pattern: 'Recorrido', patUpDown: 'Subir y bajar', patUp: 'Solo subir', patRand: 'Al azar en la escala',
+ drone: 'Bordón de fondo', droneVol: 'Volumen del bordón', onWrong: 'Si la nota es incorrecta', wait: 'Marcar en rojo y esperar', play: 'Tocar la nota correcta',
+ accuracy: 'Precisión', strict: 'Estricta', normal: 'Normal', lenient: 'Flexible', hold: 'Cuánto mantener la nota', short: 'Corto', medium: 'Medio', long: 'Largo',
+ viz: 'Gráfico de afinación', onError: 'Al fallar', always: 'Siempre', octave: 'Aceptar la misma nota en otra octava',
+ voices: ['Soprano', 'Contralto', 'Tenor', 'Barítono', 'Bajo'],
+ modes: ['Jónico (mayor)', 'Dórico', 'Frigio', 'Lidio', 'Mixolidio', 'Eólico (menor)', 'Locrio'],
+ iv: ['segunda menor', 'segunda mayor', 'tercera menor', 'tercera mayor', 'cuarta justa', 'tritono', 'quinta justa', 'sexta menor', 'sexta mayor', 'séptima menor', 'séptima mayor', 'octava'],
+ privacy: 'El audio se analiza solo en tu navegador y nunca se envía.', method: 'Detección de altura: método de McLeod (NSDF)', mt: 'Traducción automática.',
+ helpTitle: 'Cómo practicar',
+ helpList: ['Elige tu voz: las notas quedarán en su registro cómodo.',
+  'Pulsa Empezar y permite el micrófono. Guarda silencio un segundo mientras la app mide el ruido de fondo.',
+  'Canta la nota del pentagrama y mantenla. Si aciertas, se pone verde y aparece la siguiente.',
+  'Si fallas, la nota se pone roja y el gráfico muestra dónde está el objetivo y dónde está tu voz. También puedes hacer que la app toque la nota correcta.',
+  'En modo Escala las notas siguen la escala elegida (jónica, dórica…), con un bordón opcional de fondo.',
+  'Los auriculares ayudan: así el micrófono no oye las pistas ni el bordón.'],
+ saved: 'Los ajustes se guardan en este navegador.', close: 'Cerrar', setTitle: 'Ajustes', language: 'Idioma', noteNames: 'Nombres de notas', nnAuto: 'Auto',
+ theme: 'Tema', auto: 'Auto', light: 'Claro', dark: 'Oscuro', mood: 'Ambiente', moodDefault: 'Predeterminado', calm: 'Sereno', vivid: 'Vivo', night: 'Nocturno',
+ textSize: 'Tamaño del texto', density: 'Densidad', comfortable: 'Holgada', compact: 'Compacta', motion: 'Animaciones', on: 'Activadas', off: 'Desactivadas',
+ contrast: 'Contraste', standard: 'Estándar', highC: 'Alto', reset: 'Restablecer', done: 'Listo',
+ sing: 'Canta y mantén la nota', good: '¡Bien! ✓', calib: 'Silencio… midiendo el ruido de fondo', stopped: 'Detenido',
+ startNote: 'Nota inicial', newStart: 'Nueva nota inicial', degree: 'grado {n}', random: 'al azar',
+ wrongMsg: '{dir} por {amt}; oigo {note}', tooLow: 'Demasiado grave', tooHigh: 'Demasiado agudo', semi: { one: '{n} semitono', other: '{n} semitonos' },
+ hear: 'Oigo {note} · {hz} Hz', waiting: 'Canta: espero tu voz', listenNow: 'Escucha…',
+ target: 'Objetivo', you: 'Tú', onPitch: 'afinado', vizPrompt: 'canta para ver tu trazo',
+ errHttps: 'El micrófono solo funciona con https:// o localhost.', errNoMic: 'Este navegador no da acceso al micrófono.',
+ errBlocked: 'El micrófono está bloqueado para esta página. Toca el icono junto a la dirección (o Configuración del sitio) y permite el micrófono.',
+ errInApp: 'Este navegador rechazó el micrófono sin preguntar. Abre la página en Chrome o Safari con una dirección https://, no en una vista previa de archivo.',
+ errDenied: 'Sin permiso para el micrófono. Revisa los permisos del sitio y si el navegador puede usar el micrófono en los ajustes del teléfono.',
+ errMic: 'No se pudo activar el micrófono ({e}).', errVex: 'No se pudo cargar la biblioteca de notación.'
+},
+ar: {
+ _name: 'العربية', appSub: 'غنِّ النغمات المكتوبة على المدرج، والتطبيق يستمع ويقيّم دقة طبقتك.',
+ help: 'مساعدة', settings: 'الإعدادات', start: '▶ ابدأ', stop: '■ إيقاف', listen: 'استمع إلى النغمة', skip: 'تخطَّ',
+ sOk: 'صحيحة', sBad: 'أخطاء', sStreak: 'متتالية', sBest: 'الأفضل',
+ hint: 'يعمل بأفضل شكل مع سماعات رأس في غرفة هادئة. عند البدء أول مرة سيطلب المتصفح إذن الميكروفون.',
+ micOff: 'الميكروفون متوقف', chooseVoice: 'اختر طبقة صوتك ثم اضغط «ابدأ»', pressStart: 'اضغط «ابدأ»', low: 'منخفض جدًا', high: 'مرتفع جدًا',
+ exercise: 'التمرين', voice: 'طبقة صوتك', mode: 'الوضع', modeIv: 'المسافات', modeSc: 'السلّم', intervals: 'المسافات', direction: 'الاتجاه',
+ up: 'صعودًا', down: 'هبوطًا', both: 'كلاهما', tonic: 'القرار (التونيك)', scale: 'السلّم', pattern: 'المسار', patUpDown: 'صعودًا وهبوطًا', patUp: 'صعودًا فقط', patRand: 'عشوائي ضمن السلّم',
+ drone: 'نغمة أساس في الخلفية', droneVol: 'مستوى نغمة الأساس', onWrong: 'عند الخطأ في النغمة', wait: 'تحمرّ وتنتظر', play: 'عزف النغمة الصحيحة',
+ accuracy: 'الدقة', strict: 'صارمة', normal: 'عادية', lenient: 'متساهلة', hold: 'مدة إطالة النغمة', short: 'قصيرة', medium: 'متوسطة', long: 'طويلة',
+ viz: 'مخطط الطبقة', onError: 'عند الخطأ', always: 'دائمًا', octave: 'قبول النغمة نفسها في أوكتاف آخر',
+ voices: ['سوبرانو', 'ألتو', 'تينور', 'باريتون', 'باص'],
+ modes: ['أيوني (كبير)', 'دوري', 'فريجي', 'ليدي', 'ميكسوليدي', 'أيولي (صغير)', 'لوكري'],
+ iv: ['ثانية صغيرة', 'ثانية كبيرة', 'ثالثة صغيرة', 'ثالثة كبيرة', 'رابعة تامة', 'تريتون', 'خامسة تامة', 'سادسة صغيرة', 'سادسة كبيرة', 'سابعة صغيرة', 'سابعة كبيرة', 'أوكتاف'],
+ privacy: 'يُحلَّل الصوت داخل متصفحك فقط ولا يُرسَل إلى أي مكان.', method: 'كشف الطبقة: طريقة ماكلاود (NSDF)', mt: 'الترجمة آلية.',
+ helpTitle: 'طريقة التمرين',
+ helpList: ['اختر طبقة صوتك، فتبقى النغمات ضمن مداك المريح.',
+  'اضغط «ابدأ» واسمح بالميكروفون. التزم الهدوء ثانية واحدة بينما يقيس التطبيق ضجيج الخلفية.',
+  'غنِّ النغمة المكتوبة على المدرج وأطِلها. عند الإصابة تصبح خضراء وتظهر التالية.',
+  'عند الخطأ تصبح النغمة حمراء ويُظهر المخطط موضع الهدف وموضع صوتك. ويمكن للتطبيق أيضًا عزف النغمة الصحيحة.',
+  'في وضع السلّم تتبع النغمات السلّم المختار (أيوني، دوري…) مع نغمة أساس اختيارية في الخلفية.',
+  'سماعات الرأس تساعد: لا يلتقط الميكروفون حينها التلميحات ولا نغمة الأساس.'],
+ saved: 'تُحفظ الإعدادات في هذا المتصفح.', close: 'إغلاق', setTitle: 'الإعدادات', language: 'اللغة', noteNames: 'أسماء النغمات', nnAuto: 'تلقائي',
+ theme: 'المظهر', auto: 'تلقائي', light: 'فاتح', dark: 'داكن', mood: 'الأجواء', moodDefault: 'افتراضي', calm: 'هادئ', vivid: 'زاهٍ', night: 'ليلي',
+ textSize: 'حجم النص', density: 'الكثافة', comfortable: 'مريحة', compact: 'مضغوطة', motion: 'الحركة', on: 'مفعّلة', off: 'متوقفة',
+ contrast: 'التباين', standard: 'عادي', highC: 'عالٍ', reset: 'استعادة الافتراضي', done: 'تم',
+ sing: 'غنِّ النغمة وأطِلها', good: 'صحيح! ✓', calib: 'الهدوء من فضلك… جارٍ قياس ضجيج الخلفية', stopped: 'متوقف',
+ startNote: 'نغمة البداية', newStart: 'نغمة بداية جديدة', degree: 'الدرجة {n}', random: 'عشوائي',
+ wrongMsg: '{dir} بمقدار {amt} — أسمع {note}', tooLow: 'منخفض', tooHigh: 'مرتفع', semi: { other: '{n} نصف تون' },
+ hear: 'أسمع {note} · {hz} Hz', waiting: 'غنِّ — بانتظار صوتك', listenNow: 'استمع…',
+ target: 'الهدف', you: 'أنت', onPitch: 'مضبوط', vizPrompt: 'غنِّ لترى مسار صوتك',
+ errHttps: 'يعمل الميكروفون فقط عبر https:// أو localhost.', errNoMic: 'هذا المتصفح لا يتيح الوصول إلى الميكروفون.',
+ errBlocked: 'الميكروفون محظور لهذه الصفحة. اضغط الرمز بجوار العنوان (أو إعدادات الموقع) واسمح بالميكروفون.',
+ errInApp: 'رفض هذا المتصفح الميكروفون دون أن يسأل. افتح الصفحة في Chrome أو Safari عبر عنوان https:// وليس في معاينة ملف.',
+ errDenied: 'لا يوجد إذن للميكروفون. تحقّق من أذونات الموقع ومن السماح للمتصفح باستخدام الميكروفون في إعدادات الهاتف.',
+ errMic: 'تعذّر تشغيل الميكروفون ({e}).', errVex: 'تعذّر تحميل مكتبة التدوين الموسيقي.'
+},
+fr: {
+ _name: 'Français', appSub: 'Chantez les notes de la portée : l\'appli écoute et évalue votre justesse.',
+ help: 'Aide', settings: 'Réglages', start: '▶ Démarrer', stop: '■ Arrêter', listen: 'Écouter la note', skip: 'Passer',
+ sOk: 'Justes', sBad: 'Erreurs', sStreak: 'Série', sBest: 'Record',
+ hint: 'Idéal avec un casque, dans une pièce calme. Au premier démarrage, le navigateur demande l\'accès au micro.',
+ micOff: 'Micro désactivé', chooseVoice: 'Choisissez votre voix et appuyez sur Démarrer', pressStart: 'Appuyez sur Démarrer', low: 'trop bas', high: 'trop haut',
+ exercise: 'Exercice', voice: 'Votre voix', mode: 'Mode', modeIv: 'Intervalles', modeSc: 'Gamme', intervals: 'Intervalles', direction: 'Direction',
+ up: 'Montant', down: 'Descendant', both: 'Les deux', tonic: 'Tonique', scale: 'Gamme', pattern: 'Parcours', patUpDown: 'Montée et descente', patUp: 'Montée seule', patRand: 'Au hasard dans la gamme',
+ drone: 'Bourdon en fond', droneVol: 'Volume du bourdon', onWrong: 'Si la note est fausse', wait: 'Rouge et attendre', play: 'Jouer la bonne note',
+ accuracy: 'Précision', strict: 'Stricte', normal: 'Normale', lenient: 'Souple', hold: 'Durée de tenue de la note', short: 'Courte', medium: 'Moyenne', long: 'Longue',
+ viz: 'Graphique de hauteur', onError: 'En cas d\'erreur', always: 'Toujours', octave: 'Accepter la même note à une autre octave',
+ voices: ['Soprano', 'Alto', 'Ténor', 'Baryton', 'Basse'],
+ modes: ['Ionien (majeur)', 'Dorien', 'Phrygien', 'Lydien', 'Mixolydien', 'Éolien (mineur)', 'Locrien'],
+ iv: ['seconde mineure', 'seconde majeure', 'tierce mineure', 'tierce majeure', 'quarte juste', 'triton', 'quinte juste', 'sixte mineure', 'sixte majeure', 'septième mineure', 'septième majeure', 'octave'],
+ privacy: 'Le son est analysé uniquement dans votre navigateur et n\'est jamais envoyé.', method: 'Détection de hauteur : méthode de McLeod (NSDF)', mt: 'Traduction automatique.',
+ helpTitle: 'Comment s\'entraîner',
+ helpList: ['Choisissez votre voix : les notes restent dans sa tessiture confortable.',
+  'Appuyez sur Démarrer et autorisez le micro. Restez silencieux une seconde pendant que l\'appli mesure le bruit ambiant.',
+  'Chantez la note de la portée et tenez-la. Si elle est juste, elle devient verte et la suivante apparaît.',
+  'Si elle est fausse, elle devient rouge et le graphique montre où est la cible et où est votre voix. L\'appli peut aussi jouer la bonne note.',
+  'En mode Gamme, les notes suivent la gamme choisie (ionienne, dorienne…), avec un bourdon optionnel en fond.',
+  'Un casque aide : le micro n\'entend alors ni les indications ni le bourdon.'],
+ saved: 'Les réglages sont enregistrés dans ce navigateur.', close: 'Fermer', setTitle: 'Réglages', language: 'Langue', noteNames: 'Noms des notes', nnAuto: 'Auto',
+ theme: 'Thème', auto: 'Auto', light: 'Clair', dark: 'Sombre', mood: 'Ambiance', moodDefault: 'Par défaut', calm: 'Calme', vivid: 'Vif', night: 'Nuit',
+ textSize: 'Taille du texte', density: 'Densité', comfortable: 'Aérée', compact: 'Compacte', motion: 'Animations', on: 'Activées', off: 'Désactivées',
+ contrast: 'Contraste', standard: 'Standard', highC: 'Élevé', reset: 'Rétablir les valeurs par défaut', done: 'OK',
+ sing: 'Chantez et tenez la note', good: 'Juste ! ✓', calib: 'Silence… mesure du bruit ambiant', stopped: 'Arrêté',
+ startNote: 'Note de départ', newStart: 'Nouvelle note de départ', degree: 'degré {n}', random: 'au hasard',
+ wrongMsg: '{dir} de {amt} — j\'entends {note}', tooLow: 'Trop bas', tooHigh: 'Trop haut', semi: { one: '{n} demi-ton', other: '{n} demi-tons' },
+ hear: 'J\'entends {note} · {hz} Hz', waiting: 'Chantez — j\'attends votre voix', listenNow: 'Écoutez…',
+ target: 'Cible', you: 'Vous', onPitch: 'juste', vizPrompt: 'chantez pour voir votre tracé',
+ errHttps: 'Le micro ne fonctionne qu\'en https:// ou sur localhost.', errNoMic: 'Ce navigateur ne donne pas accès au micro.',
+ errBlocked: 'Le micro est bloqué pour cette page. Touchez l\'icône à côté de l\'adresse (ou Paramètres du site) et autorisez le micro.',
+ errInApp: 'Ce navigateur a refusé le micro sans demander. Ouvrez la page dans Chrome ou Safari via une adresse https://, pas dans un aperçu de fichier.',
+ errDenied: 'Pas d\'autorisation pour le micro. Vérifiez les autorisations du site et l\'accès du navigateur au micro dans les réglages du téléphone.',
+ errMic: 'Impossible d\'activer le micro ({e}).', errVex: 'Impossible de charger la bibliothèque de notation.'
+},
+bn: {
+ _name: 'বাংলা', appSub: 'স্টাফে দেখানো সুর গান — অ্যাপটি শুনে আপনার সুরের শুদ্ধতা যাচাই করে।',
+ help: 'সাহায্য', settings: 'সেটিংস', start: '▶ শুরু', stop: '■ থামান', listen: 'সুরটি শুনুন', skip: 'বাদ দিন',
+ sOk: 'সঠিক', sBad: 'ভুল', sStreak: 'টানা', sBest: 'সেরা',
+ hint: 'হেডফোন পরে শান্ত ঘরে সবচেয়ে ভালো কাজ করে। প্রথমবার শুরু করলে ব্রাউজার মাইক্রোফোনের অনুমতি চাইবে।',
+ micOff: 'মাইক্রোফোন বন্ধ', chooseVoice: 'আপনার কণ্ঠ বেছে নিয়ে “শুরু” চাপুন', pressStart: '“শুরু” চাপুন', low: 'খুব নিচু', high: 'খুব উঁচু',
+ exercise: 'অনুশীলন', voice: 'আপনার কণ্ঠ', mode: 'মোড', modeIv: 'অন্তর', modeSc: 'স্কেল', intervals: 'অন্তর', direction: 'দিক',
+ up: 'উপরে', down: 'নিচে', both: 'দুই দিকেই', tonic: 'মূল সুর (টনিক)', scale: 'স্কেল', pattern: 'ক্রম', patUpDown: 'উপরে ও নিচে', patUp: 'শুধু উপরে', patRand: 'স্কেলের মধ্যে এলোমেলো',
+ drone: 'পটভূমিতে ড্রোন সুর', droneVol: 'ড্রোনের ভলিউম', onWrong: 'সুর ভুল হলে', wait: 'লাল করে অপেক্ষা', play: 'সঠিক সুর বাজান',
+ accuracy: 'নির্ভুলতা', strict: 'কঠোর', normal: 'স্বাভাবিক', lenient: 'শিথিল', hold: 'সুর কতক্ষণ ধরে রাখবেন', short: 'অল্প', medium: 'মাঝারি', long: 'বেশি',
+ viz: 'সুরের চার্ট', onError: 'ভুল হলে', always: 'সবসময়', octave: 'অন্য অষ্টকে একই সুর গ্রহণ করুন',
+ voices: ['সোপ্রানো', 'অল্টো', 'টেনর', 'ব্যারিটোন', 'বাস'],
+ modes: ['আয়োনিয়ান (মেজর)', 'ডোরিয়ান', 'ফ্রিজিয়ান', 'লিডিয়ান', 'মিক্সোলিডিয়ান', 'এওলিয়ান (মাইনর)', 'লোক্রিয়ান'],
+ iv: ['মাইনর সেকেন্ড', 'মেজর সেকেন্ড', 'মাইনর থার্ড', 'মেজর থার্ড', 'পারফেক্ট ফোর্থ', 'ট্রাইটোন', 'পারফেক্ট ফিফথ', 'মাইনর সিক্সথ', 'মেজর সিক্সথ', 'মাইনর সেভেনথ', 'মেজর সেভেনথ', 'অষ্টক'],
+ privacy: 'শব্দ শুধু আপনার ব্রাউজারেই বিশ্লেষণ হয়, কোথাও পাঠানো হয় না।', method: 'সুর শনাক্তকরণ: ম্যাকলিওড পদ্ধতি (NSDF)', mt: 'অনুবাদ যন্ত্রের মাধ্যমে করা।',
+ helpTitle: 'কীভাবে অনুশীলন করবেন',
+ helpList: ['আপনার কণ্ঠ বেছে নিন — সুরগুলো আরামদায়ক পরিসরে থাকবে।',
+  '“শুরু” চাপুন এবং মাইক্রোফোনের অনুমতি দিন। এক সেকেন্ড চুপ থাকুন, অ্যাপ পটভূমির শব্দ মাপে।',
+  'স্টাফের সুরটি গান এবং ধরে রাখুন। সঠিক হলে সুরটি সবুজ হয় এবং পরেরটি আসে।',
+  'ভুল হলে সুরটি লাল হয় এবং চার্টে দেখা যায় লক্ষ্য কোথায় আর আপনার কণ্ঠ কোথায়। অ্যাপ সঠিক সুরটি বাজিয়েও শোনাতে পারে।',
+  'স্কেল মোডে সুরগুলো বেছে নেওয়া স্কেল (আয়োনিয়ান, ডোরিয়ান…) অনুযায়ী চলে, পটভূমিতে ঐচ্ছিক ড্রোন সহ।',
+  'হেডফোন সাহায্য করে: তখন মাইক্রোফোন ইঙ্গিত বা ড্রোন শোনে না।'],
+ saved: 'সেটিংস এই ব্রাউজারে সংরক্ষিত থাকে।', close: 'বন্ধ করুন', setTitle: 'সেটিংস', language: 'ভাষা', noteNames: 'সুরের নাম', nnAuto: 'স্বয়ংক্রিয়',
+ theme: 'থিম', auto: 'স্বয়ংক্রিয়', light: 'হালকা', dark: 'গাঢ়', mood: 'মেজাজ', moodDefault: 'ডিফল্ট', calm: 'শান্ত', vivid: 'উজ্জ্বল', night: 'রাত',
+ textSize: 'লেখার আকার', density: 'ঘনত্ব', comfortable: 'খোলামেলা', compact: 'ঘন', motion: 'অ্যানিমেশন', on: 'চালু', off: 'বন্ধ',
+ contrast: 'কনট্রাস্ট', standard: 'সাধারণ', highC: 'উচ্চ', reset: 'ডিফল্টে ফিরুন', done: 'সম্পন্ন',
+ sing: 'সুরটি গেয়ে ধরে রাখুন', good: 'সঠিক! ✓', calib: 'অনুগ্রহ করে চুপ থাকুন… পটভূমির শব্দ মাপা হচ্ছে', stopped: 'থামানো হয়েছে',
+ startNote: 'শুরুর সুর', newStart: 'নতুন শুরুর সুর', degree: '{n} নম্বর ধাপ', random: 'এলোমেলো',
+ wrongMsg: '{amt} {dir} — শোনা যাচ্ছে {note}', tooLow: 'নিচু', tooHigh: 'উঁচু', semi: { other: '{n} সেমিটোন' },
+ hear: 'শোনা যাচ্ছে {note} · {hz} Hz', waiting: 'গান — আপনার কণ্ঠের অপেক্ষায়', listenNow: 'শুনুন…',
+ target: 'লক্ষ্য', you: 'আপনি', onPitch: 'সঠিক সুরে', vizPrompt: 'আপনার রেখা দেখতে গান করুন',
+ errHttps: 'মাইক্রোফোন শুধু https:// বা localhost-এ কাজ করে।', errNoMic: 'এই ব্রাউজার মাইক্রোফোন ব্যবহারের সুযোগ দেয় না।',
+ errBlocked: 'এই পৃষ্ঠার জন্য মাইক্রোফোন ব্লক করা। ঠিকানার পাশের আইকনে (বা সাইট সেটিংসে) ট্যাপ করে মাইক্রোফোন অনুমতি দিন।',
+ errInApp: 'এই ব্রাউজার না জিজ্ঞেস করেই মাইক্রোফোন প্রত্যাখ্যান করেছে। ফাইল প্রিভিউতে নয়, Chrome বা Safari-তে https:// ঠিকানা দিয়ে পৃষ্ঠাটি খুলুন।',
+ errDenied: 'মাইক্রোফোনের অনুমতি নেই। সাইটের অনুমতি এবং ফোনের সেটিংসে ব্রাউজারের মাইক্রোফোন অনুমতি দেখুন।',
+ errMic: 'মাইক্রোফোন চালু করা যায়নি ({e})।', errVex: 'স্বরলিপি লাইব্রেরি লোড হয়নি।'
+},
+pt: {
+ _name: 'Português', appSub: 'Cante as notas da pauta — o app escuta e avalia sua afinação.',
+ help: 'Ajuda', settings: 'Configurações', start: '▶ Iniciar', stop: '■ Parar', listen: 'Ouvir a nota', skip: 'Pular',
+ sOk: 'Acertos', sBad: 'Erros', sStreak: 'Sequência', sBest: 'Recorde',
+ hint: 'Funciona melhor com fones de ouvido em um lugar silencioso. Na primeira vez, o navegador pede acesso ao microfone.',
+ micOff: 'Microfone desligado', chooseVoice: 'Escolha sua voz e toque em Iniciar', pressStart: 'Toque em Iniciar', low: 'grave demais', high: 'agudo demais',
+ exercise: 'Exercício', voice: 'Sua voz', mode: 'Modo', modeIv: 'Intervalos', modeSc: 'Escala', intervals: 'Intervalos', direction: 'Direção',
+ up: 'Ascendente', down: 'Descendente', both: 'Ambas', tonic: 'Tônica', scale: 'Escala', pattern: 'Percurso', patUpDown: 'Subir e descer', patUp: 'Só subir', patRand: 'Aleatório na escala',
+ drone: 'Bordão de fundo', droneVol: 'Volume do bordão', onWrong: 'Quando a nota está errada', wait: 'Ficar vermelha e esperar', play: 'Tocar a nota certa',
+ accuracy: 'Precisão', strict: 'Rigorosa', normal: 'Normal', lenient: 'Flexível', hold: 'Quanto tempo sustentar a nota', short: 'Curto', medium: 'Médio', long: 'Longo',
+ viz: 'Gráfico de afinação', onError: 'Ao errar', always: 'Sempre', octave: 'Aceitar a mesma nota em outra oitava',
+ voices: ['Soprano', 'Contralto', 'Tenor', 'Barítono', 'Baixo'],
+ modes: ['Jônio (maior)', 'Dórico', 'Frígio', 'Lídio', 'Mixolídio', 'Eólio (menor)', 'Lócrio'],
+ iv: ['segunda menor', 'segunda maior', 'terça menor', 'terça maior', 'quarta justa', 'trítono', 'quinta justa', 'sexta menor', 'sexta maior', 'sétima menor', 'sétima maior', 'oitava'],
+ privacy: 'O áudio é analisado apenas no seu navegador e nunca é enviado.', method: 'Detecção de altura: método de McLeod (NSDF)', mt: 'Tradução automática.',
+ helpTitle: 'Como praticar',
+ helpList: ['Escolha sua voz — as notas ficam na sua extensão confortável.',
+  'Toque em Iniciar e permita o microfone. Fique em silêncio por um segundo enquanto o app mede o ruído de fundo.',
+  'Cante a nota da pauta e sustente. Ao acertar, ela fica verde e aparece a próxima.',
+  'Se errar, a nota fica vermelha e o gráfico mostra onde está o alvo e onde está sua voz. O app também pode tocar a nota certa.',
+  'No modo Escala, as notas seguem a escala escolhida (jônia, dórica…), com bordão opcional de fundo.',
+  'Fones de ouvido ajudam: assim o microfone não ouve as dicas nem o bordão.'],
+ saved: 'As configurações ficam salvas neste navegador.', close: 'Fechar', setTitle: 'Configurações', language: 'Idioma', noteNames: 'Nomes das notas', nnAuto: 'Auto',
+ theme: 'Tema', auto: 'Auto', light: 'Claro', dark: 'Escuro', mood: 'Clima', moodDefault: 'Padrão', calm: 'Calmo', vivid: 'Vivo', night: 'Noturno',
+ textSize: 'Tamanho do texto', density: 'Densidade', comfortable: 'Confortável', compact: 'Compacta', motion: 'Animações', on: 'Ligadas', off: 'Desligadas',
+ contrast: 'Contraste', standard: 'Padrão', highC: 'Alto', reset: 'Restaurar padrões', done: 'Pronto',
+ sing: 'Cante e sustente a nota', good: 'Certo! ✓', calib: 'Silêncio… medindo o ruído de fundo', stopped: 'Parado',
+ startNote: 'Nota inicial', newStart: 'Nova nota inicial', degree: 'grau {n}', random: 'aleatório',
+ wrongMsg: '{dir} em {amt} — ouço {note}', tooLow: 'Grave demais', tooHigh: 'Agudo demais', semi: { one: '{n} semitom', other: '{n} semitons' },
+ hear: 'Ouço {note} · {hz} Hz', waiting: 'Cante — esperando sua voz', listenNow: 'Ouça…',
+ target: 'Alvo', you: 'Você', onPitch: 'afinado', vizPrompt: 'cante para ver seu traçado',
+ errHttps: 'O microfone só funciona via https:// ou localhost.', errNoMic: 'Este navegador não dá acesso ao microfone.',
+ errBlocked: 'O microfone está bloqueado para esta página. Toque no ícone ao lado do endereço (ou Configurações do site) e permita o microfone.',
+ errInApp: 'Este navegador recusou o microfone sem perguntar. Abra a página no Chrome ou Safari por um endereço https://, não numa pré-visualização de arquivo.',
+ errDenied: 'Sem permissão para o microfone. Verifique as permissões do site e se o navegador pode usar o microfone nas configurações do telefone.',
+ errMic: 'Não foi possível ligar o microfone ({e}).', errVex: 'Não foi possível carregar a biblioteca de notação.'
+},
+id: {
+ _name: 'Bahasa Indonesia', appSub: 'Nyanyikan not di paranada — aplikasi mendengarkan dan menilai ketepatan nadamu.',
+ help: 'Bantuan', settings: 'Pengaturan', start: '▶ Mulai', stop: '■ Berhenti', listen: 'Dengarkan not', skip: 'Lewati',
+ sOk: 'Tepat', sBad: 'Salah', sStreak: 'Beruntun', sBest: 'Terbaik',
+ hint: 'Paling baik dengan headphone di ruangan yang tenang. Saat pertama mulai, browser akan meminta akses mikrofon.',
+ micOff: 'Mikrofon mati', chooseVoice: 'Pilih jenis suaramu lalu tekan Mulai', pressStart: 'Tekan Mulai', low: 'terlalu rendah', high: 'terlalu tinggi',
+ exercise: 'Latihan', voice: 'Jenis suaramu', mode: 'Mode', modeIv: 'Interval', modeSc: 'Tangga nada', intervals: 'Interval', direction: 'Arah',
+ up: 'Naik', down: 'Turun', both: 'Keduanya', tonic: 'Tonika', scale: 'Tangga nada', pattern: 'Pola', patUpDown: 'Naik dan turun', patUp: 'Naik saja', patRand: 'Acak dalam tangga nada',
+ drone: 'Dengung (drone) di latar', droneVol: 'Volume dengung', onWrong: 'Jika not salah', wait: 'Jadi merah dan tunggu', play: 'Mainkan not yang benar',
+ accuracy: 'Ketelitian', strict: 'Ketat', normal: 'Normal', lenient: 'Longgar', hold: 'Berapa lama menahan not', short: 'Singkat', medium: 'Sedang', long: 'Lama',
+ viz: 'Grafik nada', onError: 'Saat salah', always: 'Selalu', octave: 'Terima not yang sama di oktaf lain',
+ voices: ['Sopran', 'Alto', 'Tenor', 'Bariton', 'Bas'],
+ modes: ['Ionian (mayor)', 'Dorian', 'Frigian', 'Lidian', 'Miksolidian', 'Aeolian (minor)', 'Lokrian'],
+ iv: ['sekon minor', 'sekon mayor', 'terts minor', 'terts mayor', 'kuart murni', 'triton', 'kuint murni', 'sekst minor', 'sekst mayor', 'septim minor', 'septim mayor', 'oktaf'],
+ privacy: 'Suara hanya dianalisis di browsermu dan tidak pernah dikirim.', method: 'Deteksi nada: metode McLeod (NSDF)', mt: 'Terjemahan mesin.',
+ helpTitle: 'Cara berlatih',
+ helpList: ['Pilih jenis suaramu — not akan berada di rentang yang nyaman.',
+  'Tekan Mulai dan izinkan mikrofon. Diamlah sebentar selagi aplikasi mengukur kebisingan latar.',
+  'Nyanyikan not di paranada dan tahan. Jika tepat, not menjadi hijau dan not berikutnya muncul.',
+  'Jika meleset, not menjadi merah dan grafik menunjukkan posisi target serta suaramu. Aplikasi juga bisa memainkan not yang benar.',
+  'Dalam mode Tangga nada, not mengikuti tangga nada pilihan (Ionian, Dorian…), dengan dengung opsional di latar.',
+  'Headphone membantu: mikrofon tidak menangkap petunjuk atau dengung.'],
+ saved: 'Pengaturan disimpan di browser ini.', close: 'Tutup', setTitle: 'Pengaturan', language: 'Bahasa', noteNames: 'Nama not', nnAuto: 'Otomatis',
+ theme: 'Tema', auto: 'Otomatis', light: 'Terang', dark: 'Gelap', mood: 'Suasana', moodDefault: 'Bawaan', calm: 'Tenang', vivid: 'Cerah', night: 'Malam',
+ textSize: 'Ukuran teks', density: 'Kepadatan', comfortable: 'Lega', compact: 'Rapat', motion: 'Animasi', on: 'Aktif', off: 'Nonaktif',
+ contrast: 'Kontras', standard: 'Standar', highC: 'Tinggi', reset: 'Kembalikan bawaan', done: 'Selesai',
+ sing: 'Nyanyikan dan tahan not', good: 'Tepat! ✓', calib: 'Harap tenang… mengukur kebisingan latar', stopped: 'Dihentikan',
+ startNote: 'Not awal', newStart: 'Not awal baru', degree: 'tingkat {n}', random: 'acak',
+ wrongMsg: '{dir} {amt} — terdengar {note}', tooLow: 'Terlalu rendah', tooHigh: 'Terlalu tinggi', semi: { other: '{n} semiton' },
+ hear: 'Terdengar {note} · {hz} Hz', waiting: 'Bernyanyilah — menunggu suaramu', listenNow: 'Dengarkan…',
+ target: 'Target', you: 'Kamu', onPitch: 'tepat', vizPrompt: 'bernyanyilah untuk melihat jejakmu',
+ errHttps: 'Mikrofon hanya berfungsi melalui https:// atau localhost.', errNoMic: 'Browser ini tidak menyediakan akses mikrofon.',
+ errBlocked: 'Mikrofon diblokir untuk halaman ini. Ketuk ikon di samping alamat (atau Setelan situs) dan izinkan mikrofon.',
+ errInApp: 'Browser ini menolak mikrofon tanpa bertanya. Buka halaman di Chrome atau Safari melalui alamat https://, bukan di pratinjau file.',
+ errDenied: 'Tidak ada izin mikrofon. Periksa izin situs dan apakah browser boleh memakai mikrofon di pengaturan ponsel.',
+ errMic: 'Mikrofon tidak dapat dinyalakan ({e}).', errVex: 'Pustaka notasi gagal dimuat.'
+},
+ur: {
+ _name: 'اردو', appSub: 'سٹاف پر لکھے سُر گائیں — ایپ سن کر آپ کے سُر کی درستی جانچتی ہے۔',
+ help: 'مدد', settings: 'ترتیبات', start: '▶ شروع کریں', stop: '■ روکیں', listen: 'سُر سنیں', skip: 'چھوڑیں',
+ sOk: 'درست', sBad: 'غلطیاں', sStreak: 'مسلسل', sBest: 'بہترین',
+ hint: 'ہیڈفون کے ساتھ پُرسکون کمرے میں بہترین کام کرتی ہے۔ پہلی بار شروع کرنے پر براؤزر مائیکروفون کی اجازت مانگے گا۔',
+ micOff: 'مائیکروفون بند ہے', chooseVoice: 'اپنی آواز منتخب کریں اور “شروع کریں” دبائیں', pressStart: '“شروع کریں” دبائیں', low: 'بہت نیچا', high: 'بہت اونچا',
+ exercise: 'مشق', voice: 'آپ کی آواز', mode: 'موڈ', modeIv: 'وقفے', modeSc: 'اسکیل', intervals: 'وقفے', direction: 'سمت',
+ up: 'اوپر', down: 'نیچے', both: 'دونوں', tonic: 'بنیادی سُر (ٹانک)', scale: 'اسکیل', pattern: 'ترتیب', patUpDown: 'اوپر اور نیچے', patUp: 'صرف اوپر', patRand: 'اسکیل میں بے ترتیب',
+ drone: 'پس منظر میں بنیادی سُر (ڈرون)', droneVol: 'ڈرون کی آواز', onWrong: 'سُر غلط ہونے پر', wait: 'سرخ ہو کر انتظار', play: 'درست سُر بجائیں',
+ accuracy: 'درستی', strict: 'سخت', normal: 'عام', lenient: 'نرم', hold: 'سُر کتنی دیر روکیں', short: 'کم', medium: 'درمیانہ', long: 'زیادہ',
+ viz: 'سُر کا چارٹ', onError: 'غلطی پر', always: 'ہمیشہ', octave: 'دوسرے سپتک میں وہی سُر قبول کریں',
+ voices: ['سوپرانو', 'آلٹو', 'ٹینر', 'بیریٹون', 'باس'],
+ modes: ['آیونین (میجر)', 'ڈورین', 'فریجین', 'لیڈین', 'مکسولیڈین', 'ایولین (مائنر)', 'لوکرین'],
+ iv: ['مائنر سیکنڈ', 'میجر سیکنڈ', 'مائنر تھرڈ', 'میجر تھرڈ', 'پرفیکٹ فورتھ', 'ٹرائی ٹون', 'پرفیکٹ ففتھ', 'مائنر سکستھ', 'میجر سکستھ', 'مائنر سیونتھ', 'میجر سیونتھ', 'سپتک'],
+ privacy: 'آواز کا تجزیہ صرف آپ کے براؤزر میں ہوتا ہے اور کہیں نہیں بھیجی جاتی۔', method: 'سُر کی پہچان: میکلاؤڈ طریقہ (NSDF)', mt: 'ترجمہ مشینی ہے۔',
+ helpTitle: 'مشق کیسے کریں',
+ helpList: ['اپنی آواز منتخب کریں — سُر اس کی آرام دہ حد میں رہیں گے۔',
+  '“شروع کریں” دبائیں اور مائیکروفون کی اجازت دیں۔ ایک سیکنڈ خاموش رہیں، ایپ پس منظر کا شور ناپتی ہے۔',
+  'سٹاف پر لکھا سُر گائیں اور روکے رکھیں۔ درست ہونے پر سُر سبز ہو جاتا ہے اور اگلا آ جاتا ہے۔',
+  'غلط ہونے پر سُر سرخ ہو جاتا ہے اور چارٹ دکھاتا ہے کہ ہدف کہاں ہے اور آپ کی آواز کہاں۔ ایپ درست سُر بجا کر بھی سنا سکتی ہے۔',
+  'اسکیل موڈ میں سُر منتخب اسکیل (آیونین، ڈورین…) کے مطابق چلتے ہیں، پس منظر میں اختیاری ڈرون کے ساتھ۔',
+  'ہیڈفون مدد دیتے ہیں: پھر مائیکروفون اشارے اور ڈرون نہیں سنتا۔'],
+ saved: 'ترتیبات اسی براؤزر میں محفوظ رہتی ہیں۔', close: 'بند کریں', setTitle: 'ترتیبات', language: 'زبان', noteNames: 'سُروں کے نام', nnAuto: 'خودکار',
+ theme: 'تھیم', auto: 'خودکار', light: 'ہلکی', dark: 'گہری', mood: 'انداز', moodDefault: 'طے شدہ', calm: 'پُرسکون', vivid: 'شوخ', night: 'رات',
+ textSize: 'تحریر کا سائز', density: 'کثافت', comfortable: 'کھلا', compact: 'گھنا', motion: 'حرکت', on: 'آن', off: 'بند',
+ contrast: 'کنٹراسٹ', standard: 'عام', highC: 'زیادہ', reset: 'طے شدہ پر واپس', done: 'ہو گیا',
+ sing: 'سُر گائیں اور روکے رکھیں', good: 'درست! ✓', calib: 'براہ کرم خاموش رہیں… پس منظر کا شور ناپا جا رہا ہے', stopped: 'رک گیا',
+ startNote: 'ابتدائی سُر', newStart: 'نیا ابتدائی سُر', degree: 'درجہ {n}', random: 'بے ترتیب',
+ wrongMsg: '{amt} {dir} — سنائی دیا {note}', tooLow: 'نیچا', tooHigh: 'اونچا', semi: { other: '{n} سیمی ٹون' },
+ hear: 'سنائی دیا {note} · {hz} Hz', waiting: 'گائیں — آپ کی آواز کا انتظار ہے', listenNow: 'سنیں…',
+ target: 'ہدف', you: 'آپ', onPitch: 'درست سُر', vizPrompt: 'اپنی لکیر دیکھنے کے لیے گائیں',
+ errHttps: 'مائیکروفون صرف https:// یا localhost پر کام کرتا ہے۔', errNoMic: 'یہ براؤزر مائیکروفون کی سہولت نہیں دیتا۔',
+ errBlocked: 'اس صفحے کے لیے مائیکروفون بلاک ہے۔ پتے کے ساتھ والے آئیکن (یا سائٹ کی ترتیبات) پر ٹیپ کریں اور مائیکروفون کی اجازت دیں۔',
+ errInApp: 'اس براؤزر نے پوچھے بغیر مائیکروفون سے انکار کر دیا۔ صفحہ فائل پری ویو میں نہیں بلکہ Chrome یا Safari میں https:// پتے سے کھولیں۔',
+ errDenied: 'مائیکروفون کی اجازت نہیں ہے۔ سائٹ کی اجازتیں اور فون کی ترتیبات میں براؤزر کی مائیکروفون اجازت دیکھیں۔',
+ errMic: 'مائیکروفون آن نہیں ہو سکا ({e})۔', errVex: 'سٹاف نوٹیشن لائبریری لوڈ نہیں ہو سکی۔'
+},
+pl: {
+ _name: 'Polski', appSub: 'Śpiewaj nuty z pięciolinii — aplikacja słucha i ocenia wysokość.',
+ help: 'Pomoc', settings: 'Ustawienia', start: '▶ Start', stop: '■ Stop', listen: 'Posłuchaj nuty', skip: 'Pomiń',
+ sOk: 'Trafione', sBad: 'Błędy', sStreak: 'Seria', sBest: 'Najlepsza',
+ hint: 'Najlepiej w słuchawkach i w cichym pomieszczeniu. Przy pierwszym starcie przeglądarka zapyta o dostęp do mikrofonu.',
+ micOff: 'Mikrofon wyłączony', chooseVoice: 'Wybierz głos i naciśnij Start', pressStart: 'Naciśnij Start', low: 'za nisko', high: 'za wysoko',
+ exercise: 'Ćwiczenie', voice: 'Twój głos', mode: 'Tryb', modeIv: 'Interwały', modeSc: 'Skala', intervals: 'Interwały', direction: 'Kierunek',
+ up: 'W górę', down: 'W dół', both: 'Oba', tonic: 'Tonika', scale: 'Skala', pattern: 'Przebieg', patUpDown: 'Góra i dół', patUp: 'Tylko w górę', patRand: 'Losowo w skali',
+ drone: 'Dźwięk bazowy w tle (bourdon)', droneVol: 'Głośność bourdonu', onWrong: 'Gdy nuta jest zła', wait: 'Czerwona i czekaj', play: 'Zagraj prawidłowy',
+ accuracy: 'Dokładność', strict: 'Ścisła', normal: 'Normalna', lenient: 'Łagodna', hold: 'Jak długo trzymać dźwięk', short: 'Krótko', medium: 'Średnio', long: 'Długo',
+ viz: 'Wykres wysokości', onError: 'Przy błędzie', always: 'Zawsze', octave: 'Zaliczaj tę samą nutę w innej oktawie',
+ voices: ['Sopran', 'Alt', 'Tenor', 'Baryton', 'Bas'],
+ modes: ['Jońska (dur)', 'Dorycka', 'Frygijska', 'Lidyjska', 'Miksolidyjska', 'Eolska (moll)', 'Lokryjska'],
+ iv: ['sekunda mała', 'sekunda wielka', 'tercja mała', 'tercja wielka', 'kwarta czysta', 'tryton', 'kwinta czysta', 'seksta mała', 'seksta wielka', 'septyma mała', 'septyma wielka', 'oktawa'],
+ privacy: 'Dźwięk jest analizowany tylko w Twojej przeglądarce i nigdzie nie jest wysyłany.', method: 'Rozpoznawanie wysokości: metoda McLeoda (NSDF)', mt: 'Tłumaczenia wygenerowane maszynowo.',
+ helpTitle: 'Jak ćwiczyć',
+ helpList: ['Wybierz swój głos — nuty będą w jego wygodnej skali.',
+  'Naciśnij Start i pozwól na użycie mikrofonu. Przez sekundę bądź cicho: aplikacja mierzy szum tła.',
+  'Zaśpiewaj nutę z pięciolinii i przytrzymaj ją. Gdy trafisz, nuta zrobi się zielona i pojawi się następna.',
+  'Gdy nie trafisz, nuta zrobi się czerwona, a wykres pokaże, gdzie jest cel, a gdzie Twój głos. Możesz też ustawić, żeby aplikacja zagrała prawidłowy dźwięk.',
+  'W trybie Skala nuty idą po wybranej skali (jońska, dorycka…), a w tle może brzmieć dźwięk bazowy.',
+  'Słuchawki pomagają: mikrofon nie słyszy wtedy podpowiedzi ani bourdonu.'],
+ saved: 'Ustawienia zapisują się w tej przeglądarce.', close: 'Zamknij', setTitle: 'Ustawienia', language: 'Język', noteNames: 'Nazwy nut', nnAuto: 'Auto',
+ theme: 'Motyw', auto: 'Auto', light: 'Jasny', dark: 'Ciemny', mood: 'Nastrój', moodDefault: 'Domyślny', calm: 'Spokojny', vivid: 'Żywy', night: 'Nocny',
+ textSize: 'Wielkość tekstu', density: 'Gęstość', comfortable: 'Wygodna', compact: 'Zwarta', motion: 'Animacje', on: 'Włączone', off: 'Wyłączone',
+ contrast: 'Kontrast', standard: 'Standardowy', highC: 'Wysoki', reset: 'Przywróć domyślne', done: 'Gotowe',
+ sing: 'Zaśpiewaj i przytrzymaj', good: 'Dobrze! ✓', calib: 'Cisza… mierzę szum tła', stopped: 'Zatrzymano',
+ startNote: 'Nuta startowa', newStart: 'Nowa nuta startowa', degree: 'stopień {n}', random: 'losowo',
+ wrongMsg: '{dir} o {amt} — słyszę {note}', tooLow: 'Za nisko', tooHigh: 'Za wysoko', semi: { one: '{n} półton', few: '{n} półtony', many: '{n} półtonów', other: '{n} półtonu' },
+ hear: 'Słyszę {note} · {hz} Hz', waiting: 'Śpiewaj — czekam na głos', listenNow: 'Słuchaj…',
+ target: 'Cel', you: 'Ty', onPitch: 'w punkt', vizPrompt: 'zaśpiewaj, by zobaczyć swój ślad',
+ errHttps: 'Mikrofon działa tylko przez https:// lub localhost.', errNoMic: 'Ta przeglądarka nie udostępnia mikrofonu.',
+ errBlocked: 'Mikrofon jest zablokowany dla tej strony. Stuknij ikonę obok adresu (lub Ustawienia witryny) i zezwól na mikrofon.',
+ errInApp: 'Ta przeglądarka odmówiła mikrofonu bez pytania. Otwórz stronę w Chrome lub Safari przez adres https://, nie w podglądzie pliku.',
+ errDenied: 'Brak zgody na mikrofon. Sprawdź uprawnienia witryny oraz dostęp przeglądarki do mikrofonu w ustawieniach telefonu.',
+ errMic: 'Nie udało się włączyć mikrofonu ({e}).', errVex: 'Nie udało się wczytać biblioteki nut.'
+}
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
+<script>
+/* ---------- Pitch detection: McLeod Pitch Method (NSDF), pure function ---------- */
+const PD = (() => {
+  let nsdf = null;
+  function detect(buf, sr, gate, fmin, fmax) {
+    const N = buf.length; let rms = 0;
+    for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / N);
+    if (rms < gate) return null;
+    const W = N >> 1;
+    const maxT = Math.min(W, Math.floor(sr / fmin)), minT = Math.max(2, Math.floor(sr / fmax));
+    if (!nsdf || nsdf.length < maxT + 2) nsdf = new Float32Array(maxT + 2);
+    for (let t = 0; t <= maxT + 1; t++) {
+      let ac = 0, m = 0;
+      for (let j = 0; j < W; j++) { const a = buf[j], b = buf[j + t]; ac += a * b; m += a * a + b * b; }
+      nsdf[t] = m > 0 ? 2 * ac / m : 0;
+    }
+    const peaks = []; let t = 1;
+    while (t <= maxT && nsdf[t] > 0) t++;
+    while (t <= maxT) {
+      if (nsdf[t] > 0) {
+        let best = t;
+        while (t <= maxT && nsdf[t] > 0) { if (nsdf[t] > nsdf[best]) best = t; t++; }
+        if (best >= minT && best < maxT) peaks.push(best);
+      } else t++;
+    }
+    if (!peaks.length) return null;
+    let mx = 0; for (const p of peaks) mx = Math.max(mx, nsdf[p]);
+    let p = peaks.find(q => nsdf[q] >= 0.88 * mx);
+    const a = nsdf[p - 1], b = nsdf[p], c = nsdf[p + 1], den = a - 2 * b + c;
+    const sh = den !== 0 ? (a - c) / (2 * den) : 0;
+    const clarity = b - 0.25 * (a - c) * sh;
+    if (clarity < 0.8) return null;
+    return { f: sr / (p + sh), clarity, rms };
+  }
+  return { detect };
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), root = document.documentElement;
+const esc = x => String(x).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const VF = window.Vex && Vex.Flow;
+
+/* ---------- Music data ---------- */
+const NAT = [0, 2, 4, 5, 7, 9, 11];
+const VOICES = {
+  sop: { n: 'Sopran', lo: 60, hi: 79, clef: 'treble', oct: 0 },
+  alt: { n: 'Alt', lo: 55, hi: 74, clef: 'treble', oct: 0 },
+  ten: { n: 'Tenor', lo: 48, hi: 67, clef: 'treble', oct: 1, ann: '8vb' },
+  bar: { n: 'Baryton', lo: 45, hi: 64, clef: 'bass', oct: 0 },
+  bas: { n: 'Bas', lo: 40, hi: 60, clef: 'bass', oct: 0 }
+};
+const IV = [
+  { k: 'm2', s: 1, l: 1, n: 'sekunda mała' }, { k: 'M2', s: 2, l: 1, n: 'sekunda wielka' },
+  { k: 'm3', s: 3, l: 2, n: 'tercja mała' }, { k: 'M3', s: 4, l: 2, n: 'tercja wielka' },
+  { k: 'P4', s: 5, l: 3, n: 'kwarta czysta' }, { k: 'TT', s: 6, l: 3, n: 'tryton' },
+  { k: 'P5', s: 7, l: 4, n: 'kwinta czysta' }, { k: 'm6', s: 8, l: 5, n: 'seksta mała' },
+  { k: 'M6', s: 9, l: 5, n: 'seksta wielka' }, { k: 'm7', s: 10, l: 6, n: 'septyma mała' },
+  { k: 'M7', s: 11, l: 6, n: 'septyma wielka' }, { k: 'P8', s: 12, l: 7, n: 'oktawa' }
+];
+const MODES = {
+  ionian: ['Jońska (dur)', [0, 2, 4, 5, 7, 9, 11]], dorian: ['Dorycka', [0, 2, 3, 5, 7, 9, 10]],
+  phrygian: ['Frygijska', [0, 1, 3, 5, 7, 8, 10]], lydian: ['Lidyjska', [0, 2, 4, 6, 7, 9, 11]],
+  mixolydian: ['Miksolidyjska', [0, 2, 4, 5, 7, 9, 10]], aeolian: ['Eolska (moll)', [0, 2, 3, 5, 7, 8, 10]],
+  locrian: ['Lokryjska', [0, 1, 3, 5, 6, 8, 10]]
+};
+const TONICS = [[0,0],[0,1],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+const PLN = ['C', 'D', 'E', 'F', 'G', 'A', 'H'];
+function plName(l, a) {
+  if (a === 0) return PLN[l];
+  if (a > 0) return PLN[l] + 'is'.repeat(a);
+  if (l === 6) return a === -1 ? 'B' : 'Heses';
+  const flat = { 0: 'Ces', 1: 'Des', 2: 'Es', 3: 'Fes', 4: 'Ges', 5: 'As' }[l];
+  return a === -1 ? flat : flat + (l === 2 || l === 5 ? 's' : 'es');
+}
+const mk = (l, a, o) => ({ l, a, o, m: (o + 1) * 12 + NAT[l] + a });
+function spell(m, l) { for (let o = -1; o <= 9; o++) { const a = m - ((o + 1) * 12 + NAT[l]); if (a >= -2 && a <= 2) return mk(l, a, o); } return null; }
+const SIMPLE = [[0,0],[0,1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[6,-1],[6,0]];
+function simple(m) { const [l, a] = SIMPLE[((m % 12) + 12) % 12]; return mk(l, a, Math.floor(m / 12) - 1); }
+const RTL = ['ar', 'ur'];
+const SOLF = { es: ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'], fr: ['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si'], pt: ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'], ar: ['دو', 'ري', 'مي', 'فا', 'صول', 'لا', 'سي'] };
+const AUTO_NN = { pl: 'german', es: 'solf', fr: 'solf', pt: 'solf', ar: 'solf' };
+const ACCS = { '-2': '𝄫', '-1': '♭', '0': '', '1': '♯', '2': '𝄪' };
+let lang = 'en';
+const D = () => I18N[lang] || I18N.en;
+function t(k, p) { let v = D()[k] ?? I18N.en[k] ?? k; if (p && typeof v === 'string') for (const x in p) v = v.split('{' + x + '}').join(p[x]); return v; }
+function semis(n) { const f = D().semi || I18N.en.semi; let r = 'other'; try { r = new Intl.PluralRules(lang).select(n); } catch {} return (f[r] || f.other).replace('{n}', n); }
+const fmt = x => { try { return new Intl.NumberFormat(lang).format(x); } catch { return String(x); } };
+function nnStyle() { return ui.nn === 'auto' ? (AUTO_NN[lang] || 'letters') : ui.nn; }
+function pcName(l, a) {
+  const st = nnStyle();
+  if (st === 'german') return plName(l, a);
+  if (st === 'solf') return (SOLF[lang] || SOLF.es)[l] + ACCS[a];
+  return 'CDEFGAB'[l] + ACCS[a];
+}
+const label = n => pcName(n.l, n.a) + n.o;
+const iso = x => '\u2066' + x + '\u2069';
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const mOf = f => 69 + 12 * Math.log2(f / 440);
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- Settings (persisted) ---------- */
+const CKEY = 'proto:interwaly:cfg', UKEY = 'proto:interwaly:settings';
+const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', drone: true, dvol: 35, onWrong: 'wait', tol: 35, hold: 500, viz: 'wrong', octave: false };
+const UDEF = { lang: '', nn: 'auto', scheme: 'auto', mood: 'default', scale: 1, density: 'comfortable', motion: 'auto', contrast: 'standard' };
+const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let cfg = load(CKEY, CDEF), ui = load(UKEY, UDEF);
+
+function applyUI() {
+  ui.scheme === 'auto' ? root.removeAttribute('data-scheme') : root.dataset.scheme = ui.scheme;
+  ui.mood === 'default' ? root.removeAttribute('data-mood') : root.dataset.mood = ui.mood;
+  root.style.setProperty('--scale', ui.scale);
+  root.dataset.density = ui.density; root.dataset.motion = ui.motion; root.dataset.contrast = ui.contrast;
+  save(UKEY, ui); refreshColors(); drawStaff();
+}
+
+function seg(id, opts, obj, key, onChange, multi) {
+  const el = $(id);
+  el.innerHTML = opts.map(([v, t, s]) => `<label><input type="${multi ? 'checkbox' : 'radio'}" name="${id}" value="${v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span></label>`).join('');
+  el.querySelectorAll('input').forEach(i => {
+    const cur = obj[key];
+    i.checked = multi ? cur.includes(i.value) : String(cur) === i.value;
+    i.addEventListener('change', () => {
+      if (multi) { obj[key] = [...el.querySelectorAll('input:checked')].map(x => x.value); if (!obj[key].length) { i.checked = true; obj[key] = [i.value]; } }
+      else { const raw = i.value; obj[key] = typeof CDEF[key] === 'number' || typeof UDEF[key] === 'number' ? Number(raw) : raw; }
+      onChange();
+    });
+  });
+}
+const vr = v => { const lo = simple(v.lo), hi = simple(v.hi); return label(lo) + '–' + label(hi); };
+const VKEYS = Object.keys(VOICES), MKEYS = Object.keys(MODES);
+const vName = k => t('voices')[VKEYS.indexOf(k)], mName = k => t('modes')[MKEYS.indexOf(k)], ivName = k => t('iv')[IV.findIndex(i => i.k === k)];
+function buildSetup() {
+  const re = () => { save(CKEY, cfg); syncBoxes(); restartSeq(); };
+  seg('g-voice', Object.entries(VOICES).map(([k, v]) => [k, vName(k), vr(v)]), cfg, 'voice', re);
+  seg('g-mode', [['iv', t('modeIv')], ['sc', t('modeSc')]], cfg, 'mode', re);
+  seg('g-ivs', IV.map(i => [i.k, i.k === 'TT' ? 'TT' : i.k])
+    , cfg, 'ivs', re, true);
+  $('g-ivs').querySelectorAll('label').forEach((l, i) => l.title = t('iv')[i]);
+  seg('g-dir', [['up', t('up')], ['down', t('down')], ['both', t('both')]], cfg, 'dir', re);
+  seg('g-pat', [['updown', t('patUpDown')], ['up', t('patUp')], ['rand', t('patRand')]], cfg, 'pat', re);
+  seg('g-onWrong', [['wait', t('wait')], ['play', t('play')]], cfg, 'onWrong', () => save(CKEY, cfg));
+  seg('g-tol', [['25', t('strict'), '±25 ¢'], ['35', t('normal'), '±35 ¢'], ['50', t('lenient'), '±50 ¢']], cfg, 'tol', () => { save(CKEY, cfg); setZone(); });
+  seg('g-hold', [['300', t('short'), fmt(0.3) + ' s'], ['500', t('medium'), fmt(0.5) + ' s'], ['800', t('long'), fmt(0.8) + ' s']], cfg, 'hold', () => save(CKEY, cfg));
+  seg('g-viz', [['wrong', t('onError')], ['always', t('always')]], cfg, 'viz', () => { save(CKEY, cfg); showViz(cfg.viz === 'always'); });
+  $('tonic').innerHTML = TONICS.map(([l, a], i) => `<option value="${i}">${pcName(l, a)}</option>`).join('');
+  $('smode').innerHTML = MKEYS.map(k => `<option value="${k}">${mName(k)}</option>`).join('');
+  $('tonic').value = cfg.tonic; $('smode').value = cfg.smode;
+  $('tonic').onchange = () => { cfg.tonic = Number($('tonic').value); re(); };
+  $('smode').onchange = () => { cfg.smode = $('smode').value; re(); };
+  $('drone').checked = cfg.drone; $('dvol').value = cfg.dvol; $('octave').checked = cfg.octave;
+  $('drone').onchange = () => { cfg.drone = $('drone').checked; save(CKEY, cfg); syncBoxes(); updateDrone(); };
+  $('dvol').oninput = () => { cfg.dvol = Number($('dvol').value); save(CKEY, cfg); updateDrone(); };
+  $('octave').onchange = () => { cfg.octave = $('octave').checked; save(CKEY, cfg); };
+  syncBoxes(); setZone();
+
+  $('lang').innerHTML = Object.entries(I18N).map(([k, d]) => `<option value="${k}">${d._name}</option>`).join('');
+  $('lang').value = lang;
+  seg('u-nn', [['auto', t('nnAuto')], ['letters', 'C D E'], ['solf', 'Do Re Mi'], ['german', 'C D … H B']], ui, 'nn', () => { applyUI(); refreshTexts(); });
+  seg('u-scheme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]], ui, 'scheme', applyUI);
+  seg('u-mood', [['default', t('moodDefault')], ['calm', t('calm')], ['vivid', t('vivid')], ['night', t('night')]], ui, 'mood', applyUI);
+  seg('u-scale', [['0.9', 'S'], ['1', 'M'], ['1.12', 'L'], ['1.25', 'XL']], ui, 'scale', applyUI);
+  seg('u-density', [['comfortable', t('comfortable')], ['compact', t('compact')]], ui, 'density', applyUI);
+  seg('u-motion', [['auto', t('auto')], ['on', t('on')], ['off', t('off')]], ui, 'motion', applyUI);
+  seg('u-contrast', [['standard', t('standard')], ['high', t('highC')]], ui, 'contrast', applyUI);
+}
+function syncBoxes() {
+  $('ivBox').classList.toggle('hide', cfg.mode !== 'iv');
+  $('scBox').classList.toggle('hide', cfg.mode !== 'sc');
+  $('dvBox').classList.toggle('hide', !cfg.drone);
+}
+
+/* ---------- Sequence ---------- */
+let target = null, prev = null, info = () => '', scaleSeq = [], scaleIdx = 0, wrongsThisNote = 0;
+const V = () => VOICES[cfg.voice];
+function startNote() {
+  const v = V(), lo = v.lo + 3, hi = v.hi - 5, nat = [];
+  for (let m = lo; m <= hi; m++) if (NAT.includes(m % 12)) nat.push(m);
+  return simple(rnd(nat));
+}
+function nextIv() {
+  if (!prev) { info = () => t('startNote'); return startNote(); }
+  const v = V(), dirs = cfg.dir === 'both' ? [1, -1] : cfg.dir === 'up' ? [1] : [-1], c = [];
+  for (const iv of IV) if (cfg.ivs.includes(iv.k)) for (const d of dirs) { const m = prev.m + d * iv.s; if (m >= v.lo && m <= v.hi) c.push([iv, d]); }
+  if (!c.length) { info = () => t('newStart'); return startNote(); }
+  const [iv, d] = rnd(c), m = prev.m + d * iv.s;
+  let n = spell(m, (((prev.l + d * iv.l) % 7) + 7) % 7);
+  if (!n || Math.abs(n.a) > 1) n = simple(m);
+  info = () => ivName(iv.k) + (d > 0 ? ' ↑' : ' ↓');
+  return n;
+}
+let tonicM = 60;
+function buildScale() {
+  const v = V(), [tl, ta] = TONICS[cfg.tonic], steps = MODES[cfg.smode][1], pc = ((NAT[tl] + ta) % 12 + 12) % 12;
+  let t = null;
+  for (let m = v.lo; m <= v.hi; m++) if (((m % 12) + 12) % 12 === pc) { if (m + 12 <= v.hi) { t = m; break; } }
+  if (t === null) { t = v.lo; while (((t % 12) + 12) % 12 !== pc) t++; if (t + 12 > v.hi + 2) t -= 12; }
+  tonicM = t;
+  const up = steps.concat(12).map((s, i) => spell(t + s, (tl + i) % 7) || simple(t + s));
+  const all = [];
+  for (let k = -2; k <= 2; k++) steps.forEach((s, i) => { const m = t + 12 * k + s; if (m >= v.lo && m <= v.hi) all.push(spell(m, (tl + i) % 7) || simple(m)); });
+  scaleSeq = cfg.pat === 'up' ? up : cfg.pat === 'updown' ? up.concat(up.slice(1, -1).reverse()) : all;
+  scaleIdx = 0;
+}
+function nextSc() {
+  const sc = () => pcName(...TONICS[cfg.tonic]) + ' · ' + mName(cfg.smode);
+  if (cfg.pat === 'rand') {
+    const c = scaleSeq.filter(n => !prev || (n.m !== prev.m && Math.abs(n.m - prev.m) <= 7));
+    const n = rnd(c.length ? c : scaleSeq);
+    info = () => sc() + ' · ' + t('random'); return n;
+  }
+  const n = scaleSeq[scaleIdx % scaleSeq.length], deg = scaleIdx % scaleSeq.length;
+  scaleIdx++;
+  const len = 8, d = cfg.pat === 'up' ? deg % len : (deg < len ? deg : 2 * (len - 1) - deg);
+  info = () => sc() + ' · ' + t('degree', { n: d % 7 + 1 });
+  return n;
+}
+function restartSeq() {
+  prev = null; target = null; buildScale(); updateDrone();
+  if (running) advance(); else { drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); }
+}
+function advance() {
+  prev = target; target = cfg.mode === 'iv' ? nextIv() : nextSc();
+  noteState = 'listen'; wrongsThisNote = 0; latch = null; win.length = 0;
+  showTarget();
+  setStatus(t('sing'), '');
+  $('staffWrap').className = '';
+  if (cfg.viz !== 'always') showViz(false);
+  drawStaff();
+}
+
+/* ---------- Staff (VexFlow) ---------- */
+let noteState = 'idle';
+function showTarget() { if (!target) return; $('tName').textContent = label(target); $('tSub').textContent = info() + ' · ' + iso(hz(target.m).toFixed(1) + ' Hz'); }
+const ACC = { '-2': 'bb', '-1': 'b', '1': '#', '2': '##' };
+function drawStaff() {
+  const el = $('staff'); if (!el) return; el.innerHTML = '';
+  if (!VF) { el.textContent = t('errVex'); return; }
+  const v = V(), w = Math.max(280, el.clientWidth), s = w < 480 ? 1.25 : 1.6;
+  const r = new VF.Renderer(el, VF.Renderer.Backends.SVG); r.resize(w, 125 * s);
+  const ctx = r.getContext(); ctx.scale(s, s);
+  const st = new VF.Stave(4, 10, w / s - 10); st.addClef(v.clef, 'default', v.ann); st.setContext(ctx).draw();
+  const ns = [];
+  const make = (n, col) => {
+    const sn = new VF.StaveNote({ keys: ['cdefgab'[n.l] + '/' + (n.o + (v.oct || 0))], duration: 'w', clef: v.clef });
+    if (n.a) sn.addModifier(new VF.Accidental(ACC[n.a]), 0);
+    if (col) sn.setStyle({ fillStyle: col, strokeStyle: col });
+    sn.getModifiers().forEach(md => col && md.setStyle && md.setStyle({ fillStyle: col, strokeStyle: col }));
+    return sn;
+  };
+  if (prev) ns.push(make(prev, C.muted));
+  if (target) ns.push(make(target, noteState === 'ok' ? C.ok : noteState === 'bad' ? C.bad : C.ink));
+  if (ns.length) {
+    const vo = new VF.Voice({ num_beats: 4 * ns.length, beat_value: 4 }).setStrict(false); vo.addTickables(ns);
+    new VF.Formatter().joinVoices([vo]).format([vo], Math.min(150, w / s - 110)); vo.draw(ctx, st);
+  }
+  el.querySelectorAll('[fill="#000"],[fill="black"],[fill="#000000"]').forEach(e => e.setAttribute('fill', 'currentColor'));
+  el.querySelectorAll('[stroke="#000"],[stroke="black"],[stroke="#000000"],[stroke="#999999"]').forEach(e => e.setAttribute('stroke', 'currentColor'));
+}
+
+/* ---------- Colors resolved for canvas/svg ---------- */
+const C = {};
+function refreshColors() { for (const k of ['ink', 'muted', 'line', 'ok', 'bad', 'accent', 'sunk']) C[k] = getComputedStyle($('c-' + k)).color; }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { refreshColors(); drawStaff(); });
+
+/* ---------- Audio ---------- */
+let ac = null, stream = null, an = null, anS = null, buf = null, spec = null, running = false, raf = 0, gate = 0.01;
+let pausedUntil = 0, droneNodes = null;
+async function start() {
+  if (!window.isSecureContext) { setStatus(t('errHttps'), 'bad'); return; }
+  if (!navigator.mediaDevices?.getUserMedia) { setStatus(t('errNoMic'), 'bad'); return; }
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    await ac.resume();
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    let st = ''; try { st = (await navigator.permissions.query({ name: 'microphone' })).state; } catch {}
+    const inApp = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent) || location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    setStatus(e.name !== 'NotAllowedError' ? t('errMic', { e: e.name }) : st === 'denied' ? t('errBlocked') : inApp ? t('errInApp') : t('errDenied'), 'bad');
+    return;
+  }
+  const src = ac.createMediaStreamSource(stream), hp = ac.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = 55;
+  an = ac.createAnalyser(); an.fftSize = 2048; anS = ac.createAnalyser(); anS.fftSize = 8192; anS.smoothingTimeConstant = 0.55;
+  src.connect(hp); hp.connect(an); hp.connect(anS);
+  buf = new Float32Array(an.fftSize); spec = new Float32Array(anS.frequencyBinCount);
+  running = true; $('play').textContent = t('stop'); $('listen').disabled = $('skip').disabled = false;
+  buildScale(); updateDrone();
+  await calibrate();
+  if (!running) return;
+  prev = null; target = null; advance();
+  if (cfg.mode === 'iv') playTone(hz(target.m), 1.0);
+  showViz(cfg.viz === 'always');
+  raf = requestAnimationFrame(tick);
+}
+function calibrate() {
+  setStatus(t('calib'), '');
+  return new Promise(res => {
+    const vals = [], t0 = performance.now();
+    const step = () => {
+      if (!running) return res();
+      an.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; vals.push(Math.sqrt(s / buf.length));
+      if (performance.now() - t0 < 900) return requestAnimationFrame(step);
+      vals.sort((a, b) => a - b); const amb = vals[Math.floor(vals.length * 0.8)] || 0;
+      gate = Math.min(0.05, Math.max(0.006, amb * 2.5)); res();
+    };
+    step();
+  });
+}
+function stop() {
+  running = false; cancelAnimationFrame(raf);
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  stopDrone(); noteState = 'idle';
+  $('play').textContent = t('start'); $('listen').disabled = $('skip').disabled = true;
+  $('sung').textContent = t('micOff'); $('needle').style.opacity = 0;
+  setStatus(t('stopped'), '');
+}
+let wave = null;
+function playTone(f, dur) {
+  if (!ac) return;
+  if (!wave) wave = ac.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.45, 0.25, 0.12, 0.06]));
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.setPeriodicWave(wave); o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.28, t + 0.04); g.gain.setValueAtTime(0.28, t + dur - 0.15); g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.05);
+  pausedUntil = performance.now() + dur * 1000 + 300; win.length = 0;
+}
+let droneM = [];
+function updateDrone() {
+  const want = running && cfg.mode === 'sc' && cfg.drone;
+  if (!want) { stopDrone(); return; }
+  const pc = ((tonicM % 12) + 12) % 12; let d = V().lo - 5; while (((d % 12) + 12) % 12 !== pc) d--;
+  const vol = cfg.dvol / 100 * 0.18;
+  if (droneNodes && droneNodes.m === d) { droneNodes.g.gain.setTargetAtTime(vol, ac.currentTime, 0.1); return; }
+  stopDrone();
+  const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+  g.gain.value = 0; g.gain.setTargetAtTime(vol, ac.currentTime, 0.3);
+  const os = [d, d + 7].map(m => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.connect(lp); o.start(); return o; });
+  lp.connect(g); g.connect(ac.destination);
+  droneNodes = { g, os, m: d }; droneM = [d, d + 7];
+}
+function stopDrone() {
+  if (!droneNodes) return; const { g, os } = droneNodes, t = ac.currentTime;
+  g.gain.setTargetAtTime(0, t, 0.08); os.forEach(o => o.stop(t + 0.5)); droneNodes = null; droneM = [];
+}
+
+/* ---------- Judging ---------- */
+const win = [], hist = []; let lastV = 0, latch = null, cur = null;
+const stats = { ok: 0, bad: 0, streak: 0, best: 0 };
+function centsOf(m) { let d = (m - target.m) * 100; if (cfg.octave) d = ((d % 1200) + 1800) % 1200 - 600; return d; }
+let lastA = 0;
+function tick(now) {
+  raf = requestAnimationFrame(tick);
+  if (now - lastA >= 28) { lastA = now; analyze(now); }
+  if ($('viz').classList.contains('show')) drawViz(now);
+}
+function analyze(now) {
+  an.getFloatTimeDomainData(buf);
+  let r = now < pausedUntil ? null : PD.detect(buf, ac.sampleRate, gate, 60, 1400);
+  if (r && droneM.some(m => Math.abs(mOf(r.f) - m) < 0.35 || Math.abs(mOf(r.f) - m - 12) < 0.35) && droneM.length) {
+    if (!target || Math.abs(mOf(r.f) - target.m) > 0.5) r = null;
+  }
+  cur = r ? { t: now, f: r.f, m: mOf(r.f) } : null;
+  if (cur) hist.push(cur);
+  while (hist.length && hist[0].t < now - 7000) hist.shift();
+  meter();
+  if (!target || noteState !== 'listen' && noteState !== 'bad') return;
+  if (cur) { win.push(cur); lastV = now; } else if (now - lastV > 160) { win.length = 0; latch = null; }
+  while (win.length && win[0].t < now - cfg.hold) win.shift();
+  if (!win.length || now - win[0].t < cfg.hold - 70) return;
+  const cs = win.map(p => centsOf(p.m)).sort((a, b) => a - b), n = cs.length;
+  const med = cs[n >> 1], lo = cs[Math.floor(n * 0.15)], hi = cs[Math.floor(n * 0.85)];
+  if (Math.abs(med) <= cfg.tol && hi - lo <= 2 * cfg.tol + 40) return correct();
+  if (hi - lo < 90 && (!latch || Math.abs(med - latch) > 70)) wrong(med, win[n >> 1].m);
+}
+function correct() {
+  noteState = 'ok'; stats.ok++; stats.streak = wrongsThisNote ? 0 : stats.streak + 1; if (!wrongsThisNote) stats.best = Math.max(stats.best, stats.streak);
+  if (wrongsThisNote) stats.streak = 0;
+  updStats(); $('staffWrap').className = 'ok'; setStatus(t('good'), 'ok'); drawStaff();
+  setTimeout(() => { if (running && noteState === 'ok') advance(); }, 650);
+}
+function wrong(med, m) {
+  latch = med; wrongsThisNote++; stats.bad++; stats.streak = 0; updStats();
+  noteState = 'bad'; $('staffWrap').className = 'bad'; drawStaff(); showViz(true);
+  const ns = Math.round(Math.abs(med) / 100);
+  setStatus(t('wrongMsg', { dir: med < 0 ? t('tooLow') : t('tooHigh'), amt: ns >= 1 ? semis(ns) : iso(Math.round(Math.abs(med)) + ' ¢'), note: iso(label(simple(Math.round(m)))) }), 'bad');
+  if (cfg.onWrong === 'play') { setTimeout(() => running && playTone(hz(target.m), 1.2), 250); }
+}
+function updStats() { $('sOk').textContent = stats.ok; $('sBad').textContent = stats.bad; $('sStreak').textContent = stats.streak; $('sBest').textContent = stats.best; }
+function setStatus(t, c) { const s = $('status'); s.textContent = t; s.className = c; }
+
+/* ---------- Meter ---------- */
+function setZone() { const z = $('zone'), w = cfg.tol / 200 * 100; z.style.left = (50 - w) + '%'; z.style.width = (2 * w) + '%'; }
+function meter() {
+  const nd = $('needle');
+  if (!cur || performance.now() < pausedUntil) { nd.style.opacity = 0; $('sung').textContent = performance.now() < pausedUntil ? t('listenNow') : running ? t('waiting') : t('micOff'); return; }
+  const n = simple(Math.round(cur.m));
+  $('sung').textContent = t('hear', { note: iso(label(n)), hz: iso(cur.f.toFixed(1)) }) + (target ? ' · ' + iso(`${(centsOf(cur.m) >= 0 ? '+' : '') + Math.round(centsOf(cur.m))} ¢`) : '');
+  if (!target) return;
+  const c = Math.max(-100, Math.min(100, centsOf(cur.m)));
+  nd.style.opacity = 1; nd.style.left = (50 + c / 2) + '%';
+  nd.style.background = Math.abs(centsOf(cur.m)) <= cfg.tol ? C.ok : C.bad;
+}
+
+/* ---------- Visualizer ---------- */
+const vc = $('vc'); let vctx = vc.getContext('2d'), VW = 0, VH = 0, vRange = 400;
+const vro = new ResizeObserver(() => { const d = devicePixelRatio || 1; VW = vc.clientWidth; VH = vc.clientHeight; vc.width = VW * d; vc.height = VH * d; vctx.setTransform(d, 0, 0, d, 0, 0); });
+vro.observe(vc);
+function showViz(on) { $('viz').classList.toggle('show', !!on); }
+function drawViz(now) {
+  const g = vctx, W = VW, H = VH; if (!W || !target) return;
+  g.clearRect(0, 0, W, H);
+  g.direction = 'ltr'; g.textAlign = 'left';
+  const th = Math.round(H * 0.62), sh = H - th - 8, left = 58, right = W - 10;
+  // --- pitch trail ---
+  const latest = hist.length ? hist[hist.length - 1] : null;
+  const dev = latest && now - latest.t < 400 ? Math.abs((latest.m - target.m) * 100) : 0;
+  const want = Math.min(1300, Math.max(350, dev + 180)); vRange += (want - vRange) * 0.08;
+  const yC = c => th / 2 - c / vRange * (th / 2 - 8);
+  g.fillStyle = C.ok; g.globalAlpha = 0.16; g.fillRect(left, yC(cfg.tol), right - left, yC(-cfg.tol) - yC(cfg.tol)); g.globalAlpha = 1;
+  g.font = '12px Manrope, system-ui, sans-serif'; g.textBaseline = 'middle';
+  const span = Math.ceil(vRange / 100), px = (th / 2 - 8) / vRange * 100, every = px >= 15 ? 1 : px >= 8 ? 2 : 3;
+  for (let s = -span; s <= span; s++) {
+    const y = yC(s * 100); if (y < 4 || y > th - 4) continue;
+    g.strokeStyle = s === 0 ? C.ok : C.line; g.lineWidth = s === 0 ? 2 : 1; g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke();
+    if (s === 0 || s % every === 0) { g.fillStyle = s === 0 ? C.ok : C.muted; g.fillText(s === 0 ? label(target) : label(simple(target.m + s)), 4, y); }
+  }
+  const T = 6000, xT = t => right - (now - t) / T * (right - left);
+  g.lineWidth = 3; g.lineCap = 'round'; let prevP = null;
+  for (const p of hist) {
+    if (p.t < now - T) continue;
+    const c = (p.m - target.m) * 100, y = Math.max(2, Math.min(th - 2, yC(c))), x = xT(p.t);
+    if (prevP && p.t - prevP.t < 170) { g.strokeStyle = Math.abs(centsOf(p.m)) <= cfg.tol ? C.ok : C.bad; g.beginPath(); g.moveTo(prevP.x, prevP.y); g.lineTo(x, y); g.stroke(); }
+    prevP = { x, y, t: p.t };
+  }
+  if (latest && now - latest.t < 160) {
+    const y = Math.max(6, Math.min(th - 6, yC((latest.m - target.m) * 100))), ok = Math.abs(centsOf(latest.m)) <= cfg.tol;
+    g.fillStyle = ok ? C.ok : C.bad; g.shadowColor = g.fillStyle; g.shadowBlur = 14; g.beginPath(); g.arc(right - 2, y, 7, 0, 7); g.fill(); g.shadowBlur = 0;
+  }
+  // --- spectrum ---
+  const top = th + 8, f0 = 60, f1 = 2400, lx = f => left + Math.log(f / f0) / Math.log(f1 / f0) * (right - left);
+  g.fillStyle = C.sunk; g.fillRect(0, top - 4, W, 1);
+  if (anS) {
+    anS.getFloatFrequencyData(spec);
+    const bw = ac.sampleRate / anS.fftSize;
+    g.beginPath(); g.moveTo(left, top + sh);
+    for (let x = left; x <= right; x += 2) {
+      const f = f0 * Math.pow(f1 / f0, (x - left) / (right - left)), i = Math.round(f / bw);
+      let db = -120; for (let k = Math.max(0, i - 1); k <= i + 1 && k < spec.length; k++) db = Math.max(db, spec[k]);
+      const v = Math.max(0, Math.min(1, (db + 100) / 70));
+      g.lineTo(x, top + sh - v * (sh - 14));
+    }
+    g.lineTo(right, top + sh); g.closePath();
+    const gr = g.createLinearGradient(0, top, 0, top + sh); gr.addColorStop(0, C.accent); gr.addColorStop(1, 'transparent');
+    g.globalAlpha = 0.8; g.fillStyle = gr; g.fill(); g.globalAlpha = 1;
+  }
+  for (let o = 2; o <= 6; o++) { const x = lx(hz(12 * (o + 1))); g.fillStyle = C.muted; g.fillText('C' + o, x - 8, top + sh - 6); }
+  const tf = hz(target.m);
+  for (let h = 1; h <= 4; h++) {
+    const x = lx(tf * h); if (x > right) break;
+    g.strokeStyle = C.ok; g.globalAlpha = h === 1 ? 1 : 0.35; g.lineWidth = h === 1 ? 2.5 : 1.5; g.setLineDash(h === 1 ? [] : [4, 4]);
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + sh); g.stroke();
+  }
+  g.setLineDash([]); g.globalAlpha = 1; g.fillStyle = C.ok; g.fillText(t('target'), lx(tf) + 5, top + 8);
+  if (latest && now - latest.t < 300) {
+    const x = lx(latest.f); g.strokeStyle = Math.abs(centsOf(latest.m)) <= cfg.tol ? C.ok : C.bad; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(x, top); g.lineTo(x, top + sh); g.stroke(); g.fillStyle = g.strokeStyle; g.fillText(t('you'), x + 5, top + 24);
+  }
+  const rd = $('vread');
+  if (latest && now - latest.t < 400) {
+    const c = Math.round(centsOf(latest.m));
+    const ok = Math.abs(c) <= cfg.tol, col = ok ? C.ok : C.bad;
+    rd.innerHTML = `${esc(t('target'))} <b>${label(target)}</b> ${tf.toFixed(1)} Hz · ${esc(t('you'))} <b>${label(simple(Math.round(latest.m)))}</b> ${latest.f.toFixed(1)} Hz · <b style="color:${col}"><bdi dir="ltr">${c > 0 ? '+' : ''}${c} ¢</bdi></b> ${esc(ok ? t('onPitch') : c < 0 ? t('low') : t('high'))}`;
+  } else rd.innerHTML = `${esc(t('target'))} <b>${label(target)}</b> ${tf.toFixed(1)} Hz · ${esc(t('vizPrompt'))}`;
+}
+
+/* ---------- Language ---------- */
+function pickLang() {
+  if (ui.lang && I18N[ui.lang]) return ui.lang;
+  for (const l of navigator.languages || [navigator.language || 'en']) { const b = String(l).toLowerCase().split('-')[0]; if (I18N[b]) return b; }
+  return 'en';
+}
+function refreshTexts() {
+  root.lang = lang; root.dir = RTL.includes(lang) ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-ta]').forEach(e => e.setAttribute('aria-label', t(e.dataset.ta)));
+  $('helpList').innerHTML = t('helpList').map(x => `<li>${esc(x)}</li>`).join('');
+  $('play').textContent = running ? t('stop') : t('start');
+  buildSetup();
+  if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
+  if (!running) { $('sung').textContent = t('micOff'); $('status').textContent = ''; }
+  drawStaff();
+}
+$('lang').onchange = () => { lang = ui.lang = $('lang').value; save(UKEY, ui); refreshTexts(); };
+
+/* ---------- Wire up ---------- */
+$('play').onclick = () => running ? stop() : start();
+$('listen').onclick = () => target && playTone(hz(target.m), 1.2);
+$('skip').onclick = () => { if (running) { stats.streak = 0; updStats(); advance(); } };
+$('helpBtn').onclick = () => $('help').showModal();
+$('setBtn').onclick = () => $('settings').showModal();
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+$('uReset').onclick = () => { ui = { ...UDEF, lang: ui.lang }; applyUI(); refreshTexts(); };
+const sro = new ResizeObserver(() => drawStaff()); sro.observe($('staffWrap'));
+document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
+
+lang = pickLang(); refreshColors(); applyUI(); refreshTexts(); buildScale();
+window.__app = { get target() { return target; }, get stats() { return stats; }, get gate() { return gate; }, PD, hist, setTarget(m) { target = simple(m); noteState = 'listen'; win.length = 0; latch = null; drawStaff(); } };
+}
+</script>
+</body>
+</html>
