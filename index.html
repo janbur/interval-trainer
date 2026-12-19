@@ -95,13 +95,15 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.9.4 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.10 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
 #v-trainer{height:100%;display:flex;flex-direction:column;gap:8px;padding:12px max(3vw,14px) 12px;max-width:1040px;margin:0 auto}
 .tbar{display:flex;align-items:center;gap:4px}
 #t-mode{flex:none}
+#t-mode span{white-space:nowrap;padding:0 4px}
+@media(max-width:560px){#t-mode span{font-size:.84rem}}
 .tgt{flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #tName{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:800;line-height:1;letter-spacing:-.02em}
 #tSub{color:var(--muted);font-size:.9rem}
@@ -155,7 +157,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
   <button class="btn" id="rGive" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="rGiveT"></span></button>
   <button class="btn" id="rAgain" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span data-t="rAgain"></span></button>
   <button class="btn primary" id="useRange" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><span data-t="rUse"></span></button>
-  <div class="stats">
+  <div class="stats" id="stats">
    <span><svg class="i" viewBox="0 0 24 24" style="color:var(--ok)"><path d="M5 12l5 5 9-10"/></svg><b id="sOk">0</b></span>
    <span><svg class="i" viewBox="0 0 24 24" style="color:var(--bad)"><path d="M6 6l12 12M18 6L6 18"/></svg><b id="sBad">0</b></span>
    <span><span data-t="sStreak"></span> <b id="sStreak">0</b></span>
@@ -291,6 +293,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
     <div class="f"><span class="fl" data-t="direction"></span><div class="seg" id="g-dir"></div></div>
    </div>
    <p class="hint" id="rangeBox" data-t="rHint"></p>
+   <p class="hint" id="tunerBox" data-t="tunerHint"></p>
    <div id="scBox" class="pane">
     <div class="f"><div class="flrow"><span class="fl" data-t="tonic"></span><div class="seg mini" id="g-acc" dir="ltr"></div></div><div class="kb" id="k-tonic" dir="ltr"></div></div>
     <div class="f"><span class="fl" data-t="scale"></span><div class="modes" id="m-smode"></div></div>
@@ -856,6 +859,22 @@ I18N.pl.standard = 'Normalny';
  for (const l in V) ['rFreeLow', 'rFreeHigh', 'rHint'].forEach((k, i) => I18N[l][k] = V[l][i]);
 })();
 Object.entries({ en: 'Trainer', pl: 'Trener', es: 'Entrenador', fr: 'Entraîneur', pt: 'Treinador', id: 'Pelatih', zh: '练习', hi: 'अभ्यास', bn: 'অনুশীলন', ar: 'التدريب', ur: 'مشق' }).forEach(([l, v]) => I18N[l].tabTrainer = v);
+(() => {
+ const V = {
+  en: ['Tuner', 'Tuner: the app shows the note you sing or play, how far it is from the nearest note, and the spectrum.'],
+  pl: ['Stroik', 'Stroik: aplikacja pokazuje dźwięk, który śpiewasz lub grasz, jego odchylenie od najbliższej nuty i widmo.'],
+  es: ['Afinador', 'Afinador: la app muestra la nota que cantas o tocas, cuánto se desvía de la nota más cercana y el espectro.'],
+  fr: ['Accordeur', 'Accordeur : l\'appli affiche la note chantée ou jouée, son écart avec la note la plus proche et le spectre.'],
+  pt: ['Afinador', 'Afinador: o app mostra a nota que você canta ou toca, o desvio em relação à nota mais próxima e o espectro.'],
+  id: ['Penala', 'Penala: aplikasi menampilkan nada yang kamu nyanyikan atau mainkan, selisihnya dari nada terdekat, dan spektrumnya.'],
+  zh: ['调音器', '调音器：显示你唱或演奏的音、与最近音的偏差以及频谱。'],
+  hi: ['ट्यूनर', 'ट्यूनर: ऐप आपके गाए या बजाए सुर, निकटतम सुर से उसका अंतर और स्पेक्ट्रम दिखाता है।'],
+  bn: ['টিউনার', 'টিউনার: অ্যাপ আপনার গাওয়া বা বাজানো সুর, নিকটতম সুর থেকে তার বিচ্যুতি এবং বর্ণালি দেখায়।'],
+  ar: ['الموالف', 'الموالف: يعرض التطبيق النغمة التي تغنيها أو تعزفها، ومدى انحرافها عن أقرب نغمة، والطيف.'],
+  ur: ['ٹیونر', 'ٹیونر: ایپ آپ کا گایا یا بجایا ہوا سُر، قریب ترین سُر سے اس کا فرق اور اسپیکٹرم دکھاتی ہے۔']
+ };
+ for (const l in V) { I18N[l].modeTuner = V[l][0]; I18N[l].tunerHint = V[l][1]; }
+})();
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
@@ -1075,9 +1094,9 @@ function modesUI() {
 }
 function buildSetup() {
   const re = () => { save(CKEY, cfg); syncBoxes(); restartSeq(); }, sv = () => save(CKEY, cfg);
-  seg('g-mode', [['iv', t('modeIv')], ['sc', t('modeSc')], ['range', t('modeRange')]], cfg, 'mode', () => { buildSetup(); re(); });
+  seg('g-mode', [['iv', t('modeIv')], ['sc', t('modeSc')], ['range', t('modeRange')], ['tuner', t('modeTuner')]], cfg, 'mode', () => { buildSetup(); re(); });
   /* same mode switch at the top of the trainer tab */
-  seg('t-mode', [['iv', t('modeIv')], ['sc', t('modeSc')], ['range', t('modeRange')]], cfg, 'mode', () => { buildSetup(); re(); });
+  seg('t-mode', [['iv', t('modeIv')], ['sc', t('modeSc')], ['range', t('modeRange')], ['tuner', t('modeTuner')]], cfg, 'mode', () => { buildSetup(); re(); });
   seg('g-voice', Object.entries(VOICES).map(([k, v]) => [k, vName(k), vr(v)]).concat([['custom', t('custom'), label(simple(cfg.clo)) + '–' + label(simple(cfg.chi))]]), cfg, 'voice', re);
   $('cloV').textContent = label(simple(cfg.clo)); $('chiV').textContent = label(simple(cfg.chi));
   seg('g-pb', [['first', ...split2(t('pbFirst'))], ['each', ...split2(t('pbEach'))]], cfg, 'pb', sv);
@@ -1110,7 +1129,8 @@ function syncBoxes() {
   $('ivBox').classList.toggle('hide', cfg.mode !== 'iv');
   $('scBox').classList.toggle('hide', cfg.mode !== 'sc');
   $('rangeBox').classList.toggle('hide', cfg.mode !== 'range');
-  $('pbRow').classList.toggle('off', cfg.mode === 'range');
+  $('tunerBox').classList.toggle('hide', cfg.mode !== 'tuner');
+  $('pbRow').classList.toggle('off', cfg.mode === 'range' || cfg.mode === 'tuner');
   $('customBox').style.visibility = cfg.voice === 'custom' ? 'visible' : 'hidden';
 }
 
@@ -1120,7 +1140,7 @@ let fresh = false, target = null, prev = null, info = () => '', scaleSeq = [], s
 const clefFor = c => c >= 60 ? { clef: 'treble', oct: 0 } : c >= 56 ? { clef: 'treble', oct: 1, ann: '8vb' } : { clef: 'bass', oct: 0 };
 const V = () => cfg.voice === 'custom' ? { lo: cfg.clo, hi: cfg.chi, ...clefFor((cfg.clo + cfg.chi) / 2) } : VOICES[cfg.voice];
 function staffVoice() {
-  if (cfg.mode !== 'range') return V();
+  if (cfg.mode !== 'range' && cfg.mode !== 'tuner') return V();
   const ms = [prev, target].filter(Boolean).map(n => n.m);
   return clefFor(ms.length ? ms.reduce((a, b) => a + b) / ms.length : 60);
 }
@@ -1171,6 +1191,7 @@ function nextSc() {
 }
 function restartSeq() {
   prev = null; target = null; buildScale(); updateDrone(); $('useRange').hidden = true; syncTrainerBtns();
+  if (cfg.mode === 'tuner') { if (running) tunerStart(); else { rPhase = null; target = null; drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('tunerHint'); setStatus('', ''); } return; }
   if (cfg.mode === 'range') { if (running) rangeStart(); else { rPhase = null; drawStaff(); $('tName').textContent = '—'; rangeShow(); setStatus('', ''); } return; }
   if (running) advance(); else { drawStaff(); $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); }
 }
@@ -1247,9 +1268,9 @@ async function start() {
   buildScale(); updateDrone();
   await calibrate();
   if (!running) return;
-  if (cfg.mode === 'range') rangeStart(); else { prev = null; target = null; advance(); }
+  if (cfg.mode === 'tuner') tunerStart(); else if (cfg.mode === 'range') rangeStart(); else { prev = null; target = null; advance(); }
   syncTrainerBtns();
-  showViz(cfg.viz === 'always' && cfg.mode !== 'range');
+  showViz((cfg.viz === 'always' && cfg.mode !== 'range') || cfg.mode === 'tuner');
   raf = requestAnimationFrame(tick);
 }
 function calibrate() {
@@ -1311,6 +1332,7 @@ function analyze(now) {
   if (cur) hist.push(cur);
   while (hist.length && hist[0].t < now - 7000) hist.shift();
   meter();
+  if (cfg.mode === 'tuner') return tunerTick(now);
   if (cfg.mode === 'range') return rangeTick(now);
   if (!target || noteState !== 'listen' && noteState !== 'bad') return;
   if (cur) { win.push(cur); lastV = now; } else if (now - lastV > 160) { win.length = 0; latch = null; }
@@ -1435,7 +1457,7 @@ function refreshTexts() {
   $('helpList').innerHTML = t('helpList').map(x => `<li>${esc(x)}</li>`).join('');
   $('play').textContent = running ? t('stop') : t('start');
   buildSetup();
-  if (cfg.mode === 'range') rangeShow(); else if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
+  if (cfg.mode === 'tuner') { if (!running) $('tSub').textContent = t('tunerHint'); syncTrainerBtns(); } else if (cfg.mode === 'range') rangeShow(); else if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
   if (!running) { $('sung').textContent = t('micOff'); $('status').textContent = ''; }
   drawStaff();
 }
@@ -1459,9 +1481,10 @@ document.querySelectorAll('.stp').forEach(b => b.onclick = () => {
    Each step ends with a clear button. Step 3: result, closest voice, save as custom range. */
 let rPhase = null, rLow = null, rHigh = null;
 function syncTrainerBtns() {
-  const rng = cfg.mode === 'range', act = rng && running && (rPhase === 'low' || rPhase === 'high');
-  $('skip').hidden = rng;
-  $('listen').hidden = rng;
+  const rng = cfg.mode === 'range', tun = cfg.mode === 'tuner', act = rng && running && (rPhase === 'low' || rPhase === 'high');
+  $('skip').hidden = rng || tun;
+  $('listen').hidden = rng || tun;
+  $('stats').hidden = rng || tun;
   $('rGive').hidden = !act; $('rGiveT').textContent = rPhase === 'high' ? t('rStopHigh') : t('rStopLow');
   $('rGive').disabled = act && (rPhase === 'low' ? rLow === null : rHigh === null);
   $('rAgain').hidden = !(rng && rPhase === 'done');
@@ -1509,6 +1532,23 @@ function rangeGive() {
   else if (rPhase === 'high' && rHigh !== null) { rPhase = 'done'; prev = simple(rLow); target = simple(Math.max(rHigh, rLow)); rHigh = Math.max(rHigh, rLow); rangeShow(); drawStaff(); }
 }
 $('rGive').onclick = rangeGive;
+/* ---------- Tuner mode: shows the heard note, its deviation from the nearest note, pitch trace and spectrum ---------- */
+let tLast = 0;
+function tunerStart() {
+  rPhase = null; prev = null; target = null; noteState = 'tuner'; win.length = 0; tLast = 0;
+  $('staffWrap').className = ''; $('tName').textContent = '—'; $('tSub').textContent = t('waiting'); setStatus('', '');
+  showViz(true); syncTrainerBtns(); drawStaff();
+}
+function tunerTick(now) {
+  if (!cur) { if (target && now - tLast > 1500) { $('tSub').textContent = t('waiting'); setStatus('', ''); $('staffWrap').className = ''; } return; }
+  tLast = now;
+  if (!target || Math.abs(cur.m - target.m) > 0.6) { target = simple(Math.round(cur.m)); drawStaff(); }
+  const c = Math.round((cur.m - target.m) * 100), ok = Math.abs(c) <= cfg.tol;
+  $('tName').textContent = label(target);
+  $('tSub').textContent = cur.f.toFixed(1) + ' Hz · ' + (c > 0 ? '+' : '') + c + ' ¢';
+  setStatus(ok ? t('onPitch') : c < 0 ? t('low') : t('high'), ok ? 'ok' : 'bad');
+  $('staffWrap').className = ok ? 'ok' : '';
+}
 $('rAgain').onclick = () => { if (running) rangeStart(); };
 $('helpBtn').onclick = () => $('help').showModal();
 let scope = 'ex';
@@ -1520,7 +1560,7 @@ $('setBtn').onclick = () => openSettings(document.body.dataset.view === 'trainer
 $('resetBtn').onclick = () => {
   stats.ok = stats.bad = stats.streak = stats.best = 0; updStats(); hist.length = 0; win.length = 0; latch = null;
   prev = null; target = null; buildScale(); showViz(cfg.viz === 'always');
-  if (running) (cfg.mode === 'range' ? rangeStart() : advance()); else { noteState = 'idle'; $('staffWrap').className = ''; $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); drawStaff(); }
+  if (running) (cfg.mode === 'tuner' ? tunerStart() : cfg.mode === 'range' ? rangeStart() : advance()); else { noteState = 'idle'; $('staffWrap').className = ''; $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); drawStaff(); }
   setStatus(t('resetDone'), '');
 };
 /* ---------- Views (hash routing) ---------- */
