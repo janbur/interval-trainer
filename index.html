@@ -95,7 +95,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.7.2 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.7.3 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -205,7 +205,13 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .stabs button{border:0;background:transparent;min-height:36px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
 .stabs button[aria-selected=true]{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 3px rgb(0 0 0/.2)}
 .x{width:38px;height:38px;border-radius:50%;border:0;background:var(--sunk);cursor:pointer;display:grid;place-items:center}
-.pane{display:grid;gap:8px}
+.pane{display:grid;gap:8px;align-content:start}
+/* fixed-height settings panel: header, tabs and the first controls never move when options change */
+#settings{height:min(92dvh,720px)}
+#settings[open]{display:flex;flex-direction:column}
+#settings .db{flex:1;min-height:0;overflow:auto}
+#settings .dh,#settings .df{flex:none}
+.off{opacity:.35;pointer-events:none}
 .pane[hidden]{display:none}
 #pane-app{gap:7px}
 .seg.mini{padding:2px}
@@ -237,7 +243,7 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
 .modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .mleg{font-size:.72rem;color:var(--muted);display:flex;gap:12px;align-items:center}
 .mleg i{display:inline-block;height:8px;border-radius:2px;background:var(--muted);opacity:.55;margin-inline-end:4px;vertical-align:middle}
-.flrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:22px}
+.flrow{display:flex;align-items:center;justify-content:space-between;gap:8px;height:32px}
 .rng{display:flex;align-items:center;gap:4px}
 .rng .fl{margin-inline-start:6px}
 .rng b{min-width:2.6em;text-align:center;font-size:.9rem}
@@ -1026,8 +1032,8 @@ function syncBoxes() {
   $('ivBox').classList.toggle('hide', cfg.mode !== 'iv');
   $('scBox').classList.toggle('hide', cfg.mode !== 'sc');
   $('rangeBox').classList.toggle('hide', cfg.mode !== 'range');
-  $('pbRow').classList.toggle('hide', cfg.mode === 'range');
-  $('customBox').classList.toggle('hide', cfg.voice !== 'custom');
+  $('pbRow').classList.toggle('off', cfg.mode === 'range');
+  $('customBox').style.visibility = cfg.voice === 'custom' ? 'visible' : 'hidden';
 }
 
 /* ---------- Sequence ---------- */
