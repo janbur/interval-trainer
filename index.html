@@ -4,28 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Interval Trainer</title>
-<meta name="description" content="Practise singing intervals and scales. The app listens through your microphone, detects your pitch and shows whether you hit the note. Available in 11 languages.">
+<meta name="description" content="Practise intervals and scales by singing or playing. The app listens through your microphone, detects your pitch and shows whether you hit the note. Available in 11 languages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#fbfaf7,#0f1013);--surface:light-dark(#ffffff,#181a1f);--sunk:light-dark(#f1efe9,#121317);
  --ink:light-dark(#17161a,#eceaf0);--muted:light-dark(#5d5a66,#a5a2ae);--line:light-dark(#dedad2,#2a2c33);
- --accent:light-dark(#3f36c9,#9d97ff);--on-accent:light-dark(#fff,#0f0d2a);
+ --accent:light-dark(#3f36c9,#9d97ff);--on-accent:light-dark(#fff,#0f0d2a);--tint:light-dark(#ecebfb,#1f1d3a);
  --ok:light-dark(#13803d,#4ade80);--bad:light-dark(#c62828,#ff6b6b);--okbg:light-dark(#e3f5e9,#10291a);--badbg:light-dark(#fde7e7,#341517);
- --scale:1;--gap:16px;--r:14px}
-:root[data-mood=calm]{--accent:light-dark(#0f766e,#5eead4);--bg:light-dark(#f5faf9,#0e1414);--sunk:light-dark(#e8f2f0,#111a19)}
-:root[data-mood=vivid]{--accent:light-dark(#c0158f,#ff7ad9);--bg:light-dark(#fff8fb,#140e13);--sunk:light-dark(#fbe9f2,#1c121a)}
-:root[data-mood=night]{color-scheme:dark;--bg:#0a0b10;--surface:#13151c;--sunk:#0e1016;--ink:#e8e6f0;--muted:#9a97a8;--line:#262a35;--accent:#8fa3ff;--on-accent:#0a0b10;--ok:#4ade80;--bad:#ff6b6b;--okbg:#10291a;--badbg:#341517}
+ --scale:1;--gap:14px;--r:14px}
+:root[data-mood=calm]{--accent:light-dark(#0f766e,#5eead4);--tint:light-dark(#e2f3f1,#11201f);--bg:light-dark(#f5faf9,#0e1414);--sunk:light-dark(#e8f2f0,#111a19)}
+:root[data-mood=vivid]{--accent:light-dark(#c0158f,#ff7ad9);--tint:light-dark(#fbe6f4,#2a1226);--bg:light-dark(#fff8fb,#140e13);--sunk:light-dark(#fbe9f2,#1c121a)}
+:root[data-mood=night]{color-scheme:dark;--bg:#0a0b10;--surface:#13151c;--sunk:#0e1016;--ink:#e8e6f0;--muted:#9a97a8;--line:#262a35;--accent:#8fa3ff;--on-accent:#0a0b10;--tint:#171c33;--ok:#4ade80;--bad:#ff6b6b;--okbg:#10291a;--badbg:#341517}
 :root:root[data-scheme=light]{color-scheme:light}:root:root[data-scheme=dark]{color-scheme:dark}
 :root[data-mood=night]{color-scheme:dark!important}
-:root[data-density=compact]{--gap:10px}
+:root[data-density=compact]{--gap:9px}
 :root[data-contrast=high]{--muted:var(--ink);--line:var(--ink)}
 *{box-sizing:border-box;min-width:0}
-html{font-size:calc(16px*var(--scale))}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+html{font-size:calc(16px*var(--scale));height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;height:100%;display:flex;flex-direction:column}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){:root:not([data-motion=on]) *{animation:none!important;transition:none!important}}
 :root[data-motion=off] *{animation:none!important;transition:none!important}
 </style>
@@ -33,150 +35,247 @@ button,select,input{font:inherit;color:inherit}
 <body>
 
 <style>
-header{display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
-header h1{font-size:clamp(1.3rem,3vw,1.7rem);line-height:1.05;margin:0;font-weight:800}
-header p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
-header .sp{flex:1}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand acts" "tabs tabs";align-items:center;gap:6px 12px;padding:8px max(3vw,14px) 0;border-bottom:1px solid var(--line);background:var(--surface)}
+@media(min-width:760px){.top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand tabs acts";padding-bottom:0}}
+.brand{grid-area:brand;display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.logo svg{width:22px;height:22px}
+.brand b{display:block;font-size:1.15rem;line-height:1.1;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:.8rem;line-height:1.2}
+.tabs{grid-area:tabs;display:flex;gap:4px;overflow-x:auto}
+.tabs a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;color:var(--muted);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--accent)}
+.acts{grid-area:acts;display:flex;gap:8px}
 .icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center}
-.icon svg{width:22px;height:22px}
+main{flex:1;min-height:0;overflow:auto}
 </style>
-<header>
- <div><h1>Interval Trainer</h1><p data-t="appSub"></p></div>
- <div class="sp"></div>
- <button class="icon" id="helpBtn" data-ta="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
- <button class="icon" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+<header class="top">
+ <div class="brand">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+  <div><b>Interval Trainer</b><small>dostęp testowy z pozdrowieniami dla Piotra 😊</small></div>
+ </div>
+ <nav class="tabs" aria-label="Sections">
+  <a href="#home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="tabHome"></span></a>
+  <a href="#trainer"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Interval Trainer</a>
+ </nav>
+ <div class="acts">
+  <button class="icon" id="helpBtn" data-ta="help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2h.01"/></svg></button>
+  <button class="icon" id="setBtn" data-ta="settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+ </div>
 </header>
 
-<style>
-main{display:grid;gap:var(--gap);padding:var(--gap) max(4vw,16px) 28px;max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:var(--gap)}
-#stage{display:grid;gap:12px}
-#staffWrap{background:var(--sunk);border-radius:12px;padding:8px 6px 0;color:var(--ink);transition:background .25s}
-#staffWrap.ok{background:var(--okbg)}#staffWrap.bad{background:var(--badbg)}
-#staff{width:100%;min-height:170px}
-#staff svg{display:block;margin:0 auto}
-.target{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-#tName{font-size:clamp(2.2rem,7vw,3.2rem);font-weight:800;line-height:1}
-#tSub{color:var(--muted);font-size:1rem}
-#status{min-height:1.6em;font-weight:600}
-#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
-.meter{position:relative;height:36px;border-radius:10px;background:var(--sunk);overflow:hidden}
-.meter .zone{position:absolute;top:0;bottom:0;background:var(--okbg);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
-.meter .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ok)}
-.meter .needle{position:absolute;top:4px;bottom:4px;width:6px;margin-left:-3px;border-radius:3px;background:var(--muted);left:50%;opacity:0;transition:left .06s linear}
-.meter .lab{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:.8rem;color:var(--muted);pointer-events:none}
-#sung{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.95rem}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
-.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent;font-size:1.1rem;padding:0 28px}
-.btn[disabled]{opacity:.45;cursor:default}
-.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
-.stats b{color:var(--ink);font-size:1.25rem;font-variant-numeric:tabular-nums}
-#viz{display:none;gap:6px}
-#viz.show{display:grid}
-#vc{width:100%;height:260px;display:block;border-radius:12px;background:var(--sunk)}
-#vread{font-variant-numeric:tabular-nums;font-size:.95rem}
-.hint{color:var(--muted);font-size:.85rem;margin:0}
-</style>
 <main>
-<section class="card" id="stage">
- <div id="staffWrap" dir="ltr"><div id="staff" aria-hidden="true"></div></div>
- <div class="target"><span id="tName">—</span><span id="tSub"></span></div>
- <div id="status" role="status" aria-live="polite"></div>
- <div class="meter" id="meter" aria-hidden="true" dir="ltr"><div class="zone" id="zone"></div><div class="mid"></div><div class="needle" id="needle"></div><div class="lab"><span data-t="low"></span><span data-t="high"></span></div></div>
- <div id="sung"></div>
- <div id="viz">
-  <canvas id="vc" dir="ltr"></canvas>
-  <div id="vread"></div>
- </div>
- <div class="row">
-  <button class="btn primary" id="play" data-t="start"></button>
-  <button class="btn" id="listen" disabled data-t="listen"></button>
-  <button class="btn" id="skip" disabled data-t="skip"></button>
- </div>
- <div class="stats"><span><span data-t="sOk"></span> <b id="sOk">0</b></span><span><span data-t="sBad"></span> <b id="sBad">0</b></span><span><span data-t="sStreak"></span> <b id="sStreak">0</b></span><span><span data-t="sBest"></span> <b id="sBest">0</b></span></div>
- <p class="hint" data-t="hint"></p>
+<style>
+#v-home .band{padding:clamp(24px,5vw,56px) max(4vw,16px)}
+.hero{background:var(--tint)}
+.hero .in{max-width:1180px;margin:0 auto;display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.hero .in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:0 0 12px;font-weight:800}
+.hero p{font-size:1.1rem;margin:0 0 20px;max-width:34em;color:var(--ink)}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;background:var(--accent);color:var(--on-accent);text-decoration:none;font-weight:800;font-size:1.05rem}
+.illu{width:100%;height:auto;max-height:300px}
+.wrap{max-width:1180px;margin:0 auto}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));list-style:none;padding:0;margin:0}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.steps .ic{width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--accent);display:grid;place-items:center;flex:none}
+.steps b{display:block;color:var(--accent);font-size:.85rem}
+h2.sec{font-size:1.4rem;margin:0 0 14px}
+.tool{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.tool .logo{width:52px;height:52px;border-radius:14px}
+.tool>div:not(.logo){flex:1 1 240px}
+.tool h3{margin:0 0 4px;font-size:1.15rem}
+.tool p{margin:0;color:var(--muted)}
+.btn{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.btn[disabled]{opacity:.45;cursor:default}
+footer{padding:18px max(4vw,16px) 28px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-inline-end:8px}
+</style>
+<section id="v-home">
+ <div class="band hero"><div class="in">
+  <div>
+   <h1>Interval Trainer</h1>
+   <p data-t="landLead"></p>
+   <a class="cta" href="#trainer"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z" fill="currentColor"/></svg><span data-t="landCta"></span></a>
+  </div>
+  <svg class="illu" viewBox="0 0 420 250" aria-hidden="true">
+   <rect x="0" y="0" width="420" height="250" rx="18" fill="var(--surface)"/>
+   <g stroke="var(--muted)" stroke-width="1.5" opacity=".6"><path d="M24 70h372M24 90h372M24 110h372M24 130h372M24 150h372"/></g>
+   <ellipse cx="120" cy="140" rx="13" ry="9" fill="var(--muted)" transform="rotate(-20 120 140)"/>
+   <ellipse cx="260" cy="100" rx="13" ry="9" fill="var(--accent)" transform="rotate(-20 260 100)"/>
+   <rect x="24" y="186" width="372" height="26" rx="6" fill="var(--okbg)"/>
+   <path d="M24 199h372" stroke="var(--ok)" stroke-width="2"/>
+   <path d="M24 226c20-4 30-10 50-8s30 8 50 2 26-14 46-16 28 4 46 0 24-6 40-6 22 6 40 4 30-6 50-4 30 4 50 2" stroke="var(--bad)" stroke-width="3" fill="none" stroke-linecap="round" transform="translate(0 -22)"/>
+   <circle cx="396" cy="199" r="7" fill="var(--ok)"/>
+  </svg>
+ </div></div>
+ <div class="band"><div class="wrap">
+  <ol class="steps">
+   <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>1</b><span data-t="how1"></span></span></li>
+   <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span><b>2</b><span data-t="how2"></span></span></li>
+   <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span><b>3</b><span data-t="how3"></span></span></li>
+  </ol>
+ </div></div>
+ <div class="band" style="padding-top:0"><div class="wrap">
+  <h2 class="sec" data-t="featTitle"></h2>
+  <div class="tool">
+   <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+   <div><h3>Interval Trainer</h3><p data-t="featTrainer"></p></div>
+   <a class="btn primary" href="#trainer" data-t="landCta"></a>
+  </div>
+ </div></div>
+ <footer><span><span class="badge">Prototype v0.3 · 2026-12</span><span data-t="privacy"></span></span><span><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
-#setup{display:grid;gap:18px}
-#setup h2{margin:0;font-size:1.15rem}
-fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
-legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:6px}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg label,.chip{position:relative;cursor:pointer}
-.seg input,.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.seg span,.chip span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.95rem}
-.seg span small{color:var(--muted);font-size:.78rem;unicode-bidi:isolate;direction:ltr}
-.seg input:checked+span,.chip input:checked+span{background:var(--accent);color:var(--on-accent);border-color:transparent}
-.seg input:checked+span small{color:inherit;opacity:.8}
-.seg input:focus-visible+span,.chip input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
-select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 10px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.tog{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-.tog input{width:22px;height:22px;accent-color:var(--accent)}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.hide{display:none!important}
+#v-trainer{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px max(3vw,14px) 12px;max-width:1100px;margin:0 auto}
+.tbar{display:flex;align-items:center;gap:10px}
+.tgt{flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#tName{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:800;line-height:1}
+#tSub{color:var(--muted);font-size:.92rem}
+.exbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+@media(max-width:560px){.exbtn span{display:none}.exbtn{width:44px;padding:0;justify-content:center}}
+#staffWrap{flex:1 1 0;min-height:110px;background:var(--sunk);border-radius:12px;color:var(--ink);transition:background .25s;overflow:hidden}
+#v-trainer.vizon #staffWrap{flex:0 0 clamp(100px,22dvh,190px)}
+#staffWrap.ok{background:var(--okbg)}#staffWrap.bad{background:var(--badbg)}
+#staff{width:100%;height:100%}
+#staff svg{display:block;margin:0 auto}
+#status{min-height:1.5em;font-weight:600;line-height:1.3}
+#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+.meter{position:relative;height:28px;border-radius:8px;background:var(--sunk);overflow:hidden;flex:none}
+.meter .zone{position:absolute;top:0;bottom:0;background:var(--okbg);border-left:2px solid var(--ok);border-right:2px solid var(--ok)}
+.meter .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ok)}
+.meter .needle{position:absolute;top:3px;bottom:3px;width:6px;margin-left:-3px;border-radius:3px;background:var(--muted);left:50%;opacity:0;transition:left .06s linear}
+.meter .lab{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:.78rem;color:var(--muted);pointer-events:none}
+#sung{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.88rem;line-height:1.2}
+#viz{display:none;flex:1 1 0;min-height:120px;flex-direction:column;gap:4px}
+#viz.show{display:flex}
+#vc{width:100%;flex:1;min-height:0;display:block;border-radius:12px;background:var(--sunk)}
+#vread{font-variant-numeric:tabular-nums;font-size:.85rem;line-height:1.3}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:none}
+.ctrl .btn.primary{font-size:1.05rem;padding:0 24px;min-height:50px}
+.stats{margin-inline-start:auto;display:flex;gap:14px;color:var(--muted);font-size:.85rem}
+.stats span{display:flex;align-items:center;gap:4px}
+.stats b{color:var(--ink);font-size:1.1rem;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.ctrl .btn:not(.primary) span{display:none}.ctrl .btn:not(.primary){padding:0 14px}.stats{margin-inline-start:0;width:100%;justify-content:space-between}}
 </style>
-<aside class="card" id="setup">
- <h2 data-t="exercise"></h2>
- <fieldset><legend data-t="voice"></legend><div class="seg" id="g-voice"></div></fieldset>
- <fieldset><legend data-t="mode"></legend><div class="seg" id="g-mode"></div></fieldset>
- <div id="ivBox" class="fieldgroup" style="display:grid;gap:18px">
-  <fieldset><legend data-t="intervals"></legend><div class="seg" id="g-ivs"></div></fieldset>
-  <fieldset><legend data-t="direction"></legend><div class="seg" id="g-dir"></div></fieldset>
+<section id="v-trainer" hidden>
+ <div class="tbar">
+  <div class="tgt"><span id="tName">—</span><span id="tSub"></span></div>
+  <button class="exbtn" id="exBtn" data-ta="exSettings"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="exSettings"></span></button>
  </div>
- <div id="scBox" style="display:grid;gap:18px">
-  <div class="two">
-   <label><span data-t="tonic"></span><br><select id="tonic"></select></label>
-   <label><span data-t="scale"></span><br><select id="smode"></select></label>
+ <div id="staffWrap" dir="ltr"><div id="staff" aria-hidden="true"></div></div>
+ <div id="status" role="status" aria-live="polite"></div>
+ <div class="meter" aria-hidden="true" dir="ltr"><div class="zone" id="zone"></div><div class="mid"></div><div class="needle" id="needle"></div><div class="lab"><span data-t="low"></span><span data-t="high"></span></div></div>
+ <div id="sung"></div>
+ <div id="viz"><canvas id="vc" dir="ltr"></canvas><div id="vread"></div></div>
+ <div class="ctrl">
+  <button class="btn primary" id="play" data-t="start"></button>
+  <button class="btn" id="listen" disabled data-ta="listen"><svg class="i" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span data-t="listen"></span></button>
+  <button class="btn" id="skip" disabled data-ta="skip"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7zM19 5v14"/></svg><span data-t="skip"></span></button>
+  <div class="stats">
+   <span title=""><svg class="i" viewBox="0 0 24 24" style="color:var(--ok)"><path d="M5 12l5 5 9-10"/></svg><b id="sOk">0</b><span class="sr" data-t="sOk" hidden></span></span>
+   <span><svg class="i" viewBox="0 0 24 24" style="color:var(--bad)"><path d="M6 6l12 12M18 6L6 18"/></svg><b id="sBad">0</b></span>
+   <span><span data-t="sStreak"></span> <b id="sStreak">0</b></span>
+   <span><span data-t="sBest"></span> <b id="sBest">0</b></span>
   </div>
-  <fieldset><legend data-t="pattern"></legend><div class="seg" id="g-pat"></div></fieldset>
-  <label class="tog"><input type="checkbox" id="drone"> <span data-t="drone"></span></label>
-  <label id="dvBox"><span data-t="droneVol"></span><input type="range" id="dvol" min="0" max="100" step="1"></label>
  </div>
- <fieldset><legend data-t="onWrong"></legend><div class="seg" id="g-onWrong"></div></fieldset>
- <fieldset><legend data-t="accuracy"></legend><div class="seg" id="g-tol"></div></fieldset>
- <fieldset><legend data-t="hold"></legend><div class="seg" id="g-hold"></div></fieldset>
- <fieldset><legend data-t="viz"></legend><div class="seg" id="g-viz"></div></fieldset>
- <label class="tog"><input type="checkbox" id="octave"> <span data-t="octave"></span></label>
-</aside>
+</section>
 </main>
 
 <style>
-footer{padding:18px max(4vw,16px) 28px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
-.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-right:8px}
-dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);max-width:min(560px,92vw);width:100%;padding:20px}
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);padding:0;width:min(680px,calc(100vw - 16px));max-height:88dvh}
 dialog::backdrop{background:rgb(0 0 0/.45)}
-dialog h2{margin:0 0 10px;font-size:1.25rem}
-dialog ul{padding-left:1.2em;margin:0 0 14px}
-dialog li{margin:6px 0}
-.dlg{display:grid;gap:18px}
-.dlgfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){dialog{margin:auto auto 0;border-radius:18px 18px 0 0;max-height:90dvh;width:100vw;max-width:100vw}}
+.dh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:1.15rem}
+.db{padding:8px 16px 4px;display:grid;gap:10px}
+.df{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--surface);border-top:1px solid var(--line)}
+.grp{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gh{display:flex;align-items:center;gap:10px;font-weight:800;margin-bottom:4px}
+.gh .ic{width:32px;height:32px;border-radius:10px;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.r{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:4px 12px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.gh+.r{border-top:0}
+.r>.lab{font-size:.9rem;color:var(--muted);font-weight:600}
+@media(max-width:520px){.r{grid-template-columns:minmax(0,1fr)}}
+#settings[data-scope=ex] .app{display:none}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:.9rem}
+.seg span small{color:var(--muted);font-size:.75rem;unicode-bidi:isolate;direction:ltr}
+.seg input:checked+span{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.seg input:checked+span small{color:inherit;opacity:.8}
+.seg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+select{min-height:40px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);padding:0 10px;width:100%;max-width:18rem}
+.two{display:flex;gap:8px;flex-wrap:wrap}.two select{flex:1 1 8rem}
+.tog{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:.92rem}
+.tog input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input[type=range]{width:100%;max-width:18rem;accent-color:var(--accent)}
+.hide{display:none!important}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center}
+#help .db ul{padding-inline-start:1.2em;margin:4px 0}
+#help li{margin:6px 0}
 .link{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+.hint{color:var(--muted);font-size:.85rem;margin:0}
 </style>
-<footer><span><span class="badge">Prototype v0.2.1 · 2026-12</span><span data-t="privacy"></span></span><span><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
-
 <dialog id="help">
- <h2 data-t="helpTitle"></h2>
- <ul id="helpList"></ul>
- <div class="dlgfoot"><span class="hint" data-t="saved"></span><button class="btn" data-close data-t="close"></button></div>
+ <div class="dh"><h2 data-t="helpTitle"></h2><button class="x" data-close data-ta="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="db"><ul id="helpList"></ul><p class="hint" data-t="hint"></p></div>
+ <div class="df"><span class="hint" data-t="saved"></span><button class="btn" data-close data-t="close"></button></div>
 </dialog>
 
-<dialog id="settings">
- <div class="dlg">
-  <h2 data-t="setTitle"></h2>
-  <label><span data-t="language"></span><br><select id="lang"></select></label>
-  <fieldset><legend data-t="noteNames"></legend><div class="seg" id="u-nn"></div></fieldset>
-  <fieldset><legend data-t="theme"></legend><div class="seg" id="u-scheme"></div></fieldset>
-  <fieldset><legend data-t="mood"></legend><div class="seg" id="u-mood"></div></fieldset>
-  <fieldset><legend data-t="textSize"></legend><div class="seg" id="u-scale"></div></fieldset>
-  <fieldset><legend data-t="density"></legend><div class="seg" id="u-density"></div></fieldset>
-  <fieldset><legend data-t="motion"></legend><div class="seg" id="u-motion"></div></fieldset>
-  <fieldset><legend data-t="contrast"></legend><div class="seg" id="u-contrast"></div></fieldset>
-  <div class="dlgfoot"><button class="link" id="uReset" data-t="reset"></button><button class="btn" data-close data-t="done"></button></div>
+<dialog id="settings" data-scope="all">
+ <div class="dh"><h2 id="setHead"></h2><button class="x" data-close data-ta="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="db">
+  <section class="grp">
+   <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span data-t="grpVoice"></span></div>
+   <div class="r"><span class="lab" data-t="voice"></span><div class="seg" id="g-voice"></div></div>
+   <div class="r"><span class="lab" data-t="mode"></span><div class="seg" id="g-mode"></div></div>
+  </section>
+  <section class="grp">
+   <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span><span id="contentTitle"></span></div>
+   <div id="ivBox">
+    <div class="r"><span class="lab" data-t="intervals"></span><div class="seg" id="g-ivs"></div></div>
+    <div class="r"><span class="lab" data-t="direction"></span><div class="seg" id="g-dir"></div></div>
+   </div>
+   <div id="scBox">
+    <div class="r"><span class="lab"><span data-t="tonic"></span> · <span data-t="scale"></span></span><div class="two"><select id="tonic" data-ta="tonic"></select><select id="smode" data-ta="scale"></select></div></div>
+    <div class="r"><span class="lab" data-t="pattern"></span><div class="seg" id="g-pat"></div></div>
+    <div class="r"><span class="lab" data-t="drone"></span><div><label class="tog"><input type="checkbox" id="drone"> <span data-t="drone"></span></label><label id="dvBox" class="tog"><span data-t="droneVol" hidden></span><input type="range" id="dvol" min="0" max="100" step="1" data-ta="droneVol"></label></div></div>
+   </div>
+  </section>
+  <section class="grp">
+   <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><span data-t="grpScore"></span></div>
+   <div class="r"><span class="lab" data-t="accuracy"></span><div class="seg" id="g-tol"></div></div>
+   <div class="r"><span class="lab" data-t="hold"></span><div class="seg" id="g-hold"></div></div>
+   <div class="r"><span class="lab"></span><label class="tog"><input type="checkbox" id="octave"> <span data-t="octave"></span></label></div>
+  </section>
+  <section class="grp">
+   <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></span><span data-t="grpFeedback"></span></div>
+   <div class="r"><span class="lab" data-t="onWrong"></span><div class="seg" id="g-onWrong"></div></div>
+   <div class="r"><span class="lab" data-t="viz"></span><div class="seg" id="g-viz"></div></div>
+   <div class="r"><span class="lab"></span><label class="tog"><input type="checkbox" id="playEach"> <span data-t="playEach"></span></label></div>
+  </section>
+  <section class="grp app">
+   <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span data-t="grpLang"></span></div>
+   <div class="r"><span class="lab" data-t="language"></span><select id="lang" data-ta="language"></select></div>
+   <div class="r"><span class="lab" data-t="noteNames"></span><div class="seg" id="u-nn"></div></div>
+  </section>
+  <section class="grp app">
+   <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></span><span data-t="grpLook"></span></div>
+   <div class="r"><span class="lab" data-t="theme"></span><div class="seg" id="u-scheme"></div></div>
+   <div class="r"><span class="lab" data-t="mood"></span><div class="seg" id="u-mood"></div></div>
+  </section>
+  <section class="grp app">
+   <div class="gh"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span data-t="grpAccess"></span></div>
+   <div class="r"><span class="lab" data-t="textSize"></span><div class="seg" id="u-scale"></div></div>
+   <div class="r"><span class="lab" data-t="density"></span><div class="seg" id="u-density"></div></div>
+   <div class="r"><span class="lab" data-t="contrast"></span><div class="seg" id="u-contrast"></div></div>
+   <div class="r"><span class="lab" data-t="motion"></span><div class="seg" id="u-motion"></div></div>
+  </section>
  </div>
+ <div class="df"><button class="link" id="uReset" data-t="reset"></button><button class="btn primary" data-close data-t="done"></button></div>
 </dialog>
 
 <div aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -591,6 +690,42 @@ pl: {
  errMic: 'Nie udało się włączyć mikrofonu ({e}).', errVex: 'Nie udało się wczytać biblioteki nut.'
 }
 };
+const I18N_ADD = {
+ en: ['Home', 'Exercise settings', 'Train your ear and voice: sing the note on the staff and the app tells you instantly whether you hit it.', 'Start practising', 'Choose your voice and what to practise', 'Sing the note shown on the staff', 'See your pitch live and get instant feedback', 'Tools', 'Intervals and scales with live pitch detection, drone and pitch chart.', 'Language & notation', 'Look', 'Readability & motion', 'Voice & mode', 'Scoring', 'Feedback'],
+ zh: ['首页', '练习设置', '训练耳朵和嗓音：唱出五线谱上的音，应用会立即告诉你是否唱准。', '开始练习', '选择声部和练习内容', '唱出五线谱上的音', '实时查看音高并立即获得反馈', '工具', '音程与音阶练习，带实时音高检测、持续音和音高图。', '语言与记谱', '外观', '可读性与动画', '声部与模式', '评分', '提示'],
+ hi: ['होम', 'अभ्यास सेटिंग्स', 'कान और आवाज़ का अभ्यास करें: स्टाफ़ पर दिखा सुर गाएँ, ऐप तुरंत बताएगा कि सुर सही लगा या नहीं।', 'अभ्यास शुरू करें', 'अपनी आवाज़ और अभ्यास का प्रकार चुनें', 'स्टाफ़ पर दिखा सुर गाएँ', 'अपना सुर लाइव देखें और तुरंत नतीजा पाएँ', 'टूल', 'लाइव सुर पहचान, ड्रोन और चार्ट के साथ अंतराल और स्केल।', 'भाषा और स्वरलिपि', 'रूप', 'पठनीयता और एनिमेशन', 'आवाज़ और मोड', 'मूल्यांकन', 'संकेत'],
+ es: ['Inicio', 'Ajustes del ejercicio', 'Entrena oído y voz: canta la nota del pentagrama y la app te dice al instante si aciertas.', 'Empezar a practicar', 'Elige tu voz y qué practicar', 'Canta la nota del pentagrama', 'Ve tu afinación en vivo y recibe respuesta al instante', 'Herramientas', 'Intervalos y escalas con detección de altura en vivo, bordón y gráfico.', 'Idioma y notación', 'Aspecto', 'Legibilidad y movimiento', 'Voz y modo', 'Evaluación', 'Ayudas'],
+ ar: ['الرئيسية', 'إعدادات التمرين', 'درّب أذنك وصوتك: غنِّ النغمة المكتوبة على المدرج، وسيخبرك التطبيق فورًا إن أصبت.', 'ابدأ التمرين', 'اختر طبقة صوتك وما تريد التمرّن عليه', 'غنِّ النغمة المكتوبة على المدرج', 'شاهد طبقتك مباشرة واحصل على تقييم فوري', 'الأدوات', 'مسافات وسلالم مع كشف مباشر للطبقة ونغمة أساس ومخطط.', 'اللغة والتدوين', 'المظهر', 'الوضوح والحركة', 'الصوت والوضع', 'التقييم', 'المساعدة'],
+ fr: ['Accueil', 'Réglages de l\'exercice', 'Entraînez oreille et voix : chantez la note de la portée, l\'appli vous dit aussitôt si elle est juste.', 'Commencer', 'Choisissez votre voix et ce que vous travaillez', 'Chantez la note de la portée', 'Voyez votre hauteur en direct, avec un retour immédiat', 'Outils', 'Intervalles et gammes avec détection de hauteur en direct, bourdon et graphique.', 'Langue et notation', 'Apparence', 'Lisibilité et animations', 'Voix et mode', 'Évaluation', 'Aides'],
+ bn: ['হোম', 'অনুশীলনের সেটিংস', 'কান ও কণ্ঠের অনুশীলন করুন: স্টাফের সুরটি গান, অ্যাপ সঙ্গে সঙ্গে জানাবে সুর ঠিক হলো কি না।', 'অনুশীলন শুরু করুন', 'আপনার কণ্ঠ ও অনুশীলনের বিষয় বেছে নিন', 'স্টাফের সুরটি গান', 'নিজের সুর সরাসরি দেখুন এবং সঙ্গে সঙ্গে ফল পান', 'টুল', 'সরাসরি সুর শনাক্তকরণ, ড্রোন ও চার্টসহ অন্তর ও স্কেল।', 'ভাষা ও স্বরলিপি', 'চেহারা', 'পাঠযোগ্যতা ও অ্যানিমেশন', 'কণ্ঠ ও মোড', 'মূল্যায়ন', 'সহায়তা'],
+ pt: ['Início', 'Configurações do exercício', 'Treine ouvido e voz: cante a nota da pauta e o app diz na hora se você acertou.', 'Começar a praticar', 'Escolha sua voz e o que praticar', 'Cante a nota da pauta', 'Veja sua afinação ao vivo, com resposta imediata', 'Ferramentas', 'Intervalos e escalas com detecção de altura ao vivo, bordão e gráfico.', 'Idioma e notação', 'Aparência', 'Legibilidade e movimento', 'Voz e modo', 'Avaliação', 'Ajudas'],
+ id: ['Beranda', 'Pengaturan latihan', 'Latih telinga dan suaramu: nyanyikan not di paranada, aplikasi langsung memberi tahu apakah tepat.', 'Mulai berlatih', 'Pilih jenis suara dan materi latihan', 'Nyanyikan not di paranada', 'Lihat nadamu secara langsung dan dapatkan umpan balik seketika', 'Alat', 'Interval dan tangga nada dengan deteksi nada langsung, dengung, dan grafik.', 'Bahasa & notasi', 'Tampilan', 'Keterbacaan & gerak', 'Suara & mode', 'Penilaian', 'Bantuan'],
+ ur: ['ہوم', 'مشق کی ترتیبات', 'کان اور آواز کی مشق کریں: سٹاف پر لکھا سُر گائیں، ایپ فوراً بتائے گی کہ سُر درست لگا یا نہیں۔', 'مشق شروع کریں', 'اپنی آواز اور مشق کا موضوع منتخب کریں', 'سٹاف پر لکھا سُر گائیں', 'اپنا سُر براہ راست دیکھیں اور فوراً نتیجہ پائیں', 'ٹولز', 'براہ راست سُر کی پہچان، ڈرون اور چارٹ کے ساتھ وقفے اور اسکیل۔', 'زبان اور نوٹیشن', 'ظاہری شکل', 'پڑھنے میں آسانی اور حرکت', 'آواز اور موڈ', 'جانچ', 'مدد'],
+ pl: ['Strona główna', 'Ustawienia ćwiczenia', 'Ćwicz słuch i głos: zaśpiewaj nutę z pięciolinii, a aplikacja od razu pokaże, czy trafiasz.', 'Zacznij ćwiczyć', 'Wybierz głos i to, co chcesz ćwiczyć', 'Zaśpiewaj nutę z pięciolinii', 'Zobacz swoją wysokość na żywo i od razu poznaj wynik', 'Narzędzia', 'Interwały i skale z rozpoznawaniem wysokości na żywo, bourdonem i wykresem.', 'Język i zapis nut', 'Wygląd', 'Czytelność i ruch', 'Głos i tryb', 'Ocena', 'Podpowiedzi']
+};
+['tabHome', 'exSettings', 'landLead', 'landCta', 'how1', 'how2', 'how3', 'featTitle', 'featTrainer', 'grpLang', 'grpLook', 'grpAccess', 'grpVoice', 'grpScore', 'grpFeedback']
+  .forEach((k, i) => { for (const l in I18N_ADD) I18N[l][k] = I18N_ADD[l][i]; });
+const I18N_PLAY = {
+ en: ['Sing or play the notes on the staff — the app listens and checks your pitch.', 'Train your ear, voice or instrument: sing or play the note on the staff and the app tells you instantly whether you hit it.', 'Sing or play the note shown on the staff', 'Sing or play the note and hold it', 'Sing or play — waiting for sound'],
+ pl: ['Zaśpiewaj lub zagraj nuty z pięciolinii — aplikacja słucha i ocenia wysokość.', 'Ćwicz słuch, głos lub grę na instrumencie: zaśpiewaj lub zagraj nutę z pięciolinii, a aplikacja od razu pokaże, czy trafiasz.', 'Zaśpiewaj lub zagraj nutę z pięciolinii', 'Zaśpiewaj lub zagraj i przytrzymaj', 'Śpiewaj lub graj — czekam na dźwięk'],
+ es: ['Canta o toca las notas del pentagrama: la app escucha y evalúa tu afinación.', 'Entrena oído, voz o instrumento: canta o toca la nota del pentagrama y la app te dice al instante si aciertas.', 'Canta o toca la nota del pentagrama', 'Canta o toca la nota y mantenla', 'Canta o toca: espero el sonido'],
+ fr: ['Chantez ou jouez les notes de la portée : l\'appli écoute et évalue votre justesse.', 'Entraînez oreille, voix ou instrument : chantez ou jouez la note de la portée, l\'appli vous dit aussitôt si elle est juste.', 'Chantez ou jouez la note de la portée', 'Chantez ou jouez la note et tenez-la', 'Chantez ou jouez — j\'attends le son'],
+ pt: ['Cante ou toque as notas da pauta — o app escuta e avalia sua afinação.', 'Treine ouvido, voz ou instrumento: cante ou toque a nota da pauta e o app diz na hora se você acertou.', 'Cante ou toque a nota da pauta', 'Cante ou toque a nota e sustente', 'Cante ou toque — esperando o som'],
+ id: ['Nyanyikan atau mainkan not di paranada — aplikasi mendengarkan dan menilai ketepatan nadamu.', 'Latih telinga, suara, atau instrumenmu: nyanyikan atau mainkan not di paranada, aplikasi langsung memberi tahu apakah tepat.', 'Nyanyikan atau mainkan not di paranada', 'Nyanyikan atau mainkan not lalu tahan', 'Nyanyikan atau mainkan — menunggu suara'],
+ zh: ['唱出或弹奏五线谱上的音符——应用会聆听并判断音高。', '训练耳朵、嗓音或乐器：唱出或弹奏五线谱上的音，应用会立即告诉你是否准确。', '唱出或弹奏五线谱上的音', '唱出或弹奏这个音并保持', '请唱或弹奏——等待声音'],
+ hi: ['स्टाफ़ पर दिखे सुर गाइए या बजाइए — ऐप सुनकर सुर-शुद्धता जाँचता है।', 'कान, आवाज़ या वाद्य का अभ्यास करें: स्टाफ़ पर दिखा सुर गाएँ या बजाएँ, ऐप तुरंत बताएगा कि सुर सही लगा या नहीं।', 'स्टाफ़ पर दिखा सुर गाएँ या बजाएँ', 'सुर गाएँ या बजाएँ और रोककर रखें', 'गाइए या बजाइए — आवाज़ का इंतज़ार है'],
+ bn: ['স্টাফে দেখানো সুর গান বা বাজান — অ্যাপটি শুনে সুরের শুদ্ধতা যাচাই করে।', 'কান, কণ্ঠ বা বাদ্যযন্ত্রের অনুশীলন করুন: স্টাফের সুরটি গান বা বাজান, অ্যাপ সঙ্গে সঙ্গে জানাবে সুর ঠিক হলো কি না।', 'স্টাফের সুরটি গান বা বাজান', 'সুরটি গেয়ে বা বাজিয়ে ধরে রাখুন', 'গান বা বাজান — শব্দের অপেক্ষায়'],
+ ar: ['غنِّ النغمات المكتوبة على المدرج أو اعزفها، والتطبيق يستمع ويقيّم دقة الطبقة.', 'درّب أذنك وصوتك أو عزفك: غنِّ النغمة المكتوبة على المدرج أو اعزفها، وسيخبرك التطبيق فورًا إن أصبت.', 'غنِّ النغمة المكتوبة على المدرج أو اعزفها', 'غنِّ النغمة أو اعزفها وأطِلها', 'غنِّ أو اعزف — بانتظار الصوت'],
+ ur: ['سٹاف پر لکھے سُر گائیں یا بجائیں — ایپ سن کر سُر کی درستی جانچتی ہے۔', 'کان، آواز یا ساز کی مشق کریں: سٹاف پر لکھا سُر گائیں یا بجائیں، ایپ فوراً بتائے گی کہ سُر درست لگا یا نہیں۔', 'سٹاف پر لکھا سُر گائیں یا بجائیں', 'سُر گائیں یا بجائیں اور روکے رکھیں', 'گائیں یا بجائیں — آواز کا انتظار ہے']
+};
+['appSub', 'landLead', 'how2', 'sing', 'waiting'].forEach((k, i) => { for (const l in I18N_PLAY) I18N[l][k] = I18N_PLAY[l][i]; });
+Object.entries({
+ en: 'Play every note first (repeat after the app)', pl: 'Odgrywaj każdą nutę (powtarzasz po aplikacji)', es: 'Tocar cada nota primero (repite después de la app)',
+ fr: 'Jouer chaque note d\'abord (répétez après l\'appli)', pt: 'Tocar cada nota primeiro (repita depois do app)', id: 'Mainkan setiap not dulu (ulangi setelah aplikasi)',
+ zh: '先播放每个音（跟着重复）', hi: 'हर सुर पहले बजाएँ (ऐप के बाद दोहराएँ)', bn: 'প্রতিটি সুর আগে বাজান (অ্যাপের পরে পুনরাবৃত্তি করুন)',
+ ar: 'اعزف كل نغمة أولًا (كرّرها بعد التطبيق)', ur: 'ہر سُر پہلے بجائیں (ایپ کے بعد دہرائیں)'
+}).forEach(([l, v]) => I18N[l].playEach = v);
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
 <script>
@@ -630,6 +765,7 @@ const PD = (() => {
   }
   return { detect };
 })();
+
 </script>
 <script>
 {
@@ -697,7 +833,7 @@ const rnd = a => a[Math.floor(Math.random() * a.length)];
 
 /* ---------- Settings (persisted) ---------- */
 const CKEY = 'proto:interwaly:cfg', UKEY = 'proto:interwaly:settings';
-const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', drone: true, dvol: 35, onWrong: 'wait', tol: 35, hold: 500, viz: 'wrong', octave: false };
+const CDEF = { voice: 'alt', mode: 'iv', ivs: ['M2', 'm3', 'M3', 'P4', 'P5'], dir: 'both', tonic: 0, smode: 'ionian', pat: 'updown', drone: true, dvol: 35, onWrong: 'wait', playEach: false, tol: 35, hold: 500, viz: 'wrong', octave: false };
 const UDEF = { lang: '', nn: 'auto', scheme: 'auto', mood: 'default', scale: 1, density: 'comfortable', motion: 'auto', contrast: 'standard' };
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -749,6 +885,8 @@ function buildSetup() {
   $('drone').onchange = () => { cfg.drone = $('drone').checked; save(CKEY, cfg); syncBoxes(); updateDrone(); };
   $('dvol').oninput = () => { cfg.dvol = Number($('dvol').value); save(CKEY, cfg); updateDrone(); };
   $('octave').onchange = () => { cfg.octave = $('octave').checked; save(CKEY, cfg); };
+  $('playEach').checked = cfg.playEach;
+  $('playEach').onchange = () => { cfg.playEach = $('playEach').checked; save(CKEY, cfg); };
   syncBoxes(); setZone();
 
   $('lang').innerHTML = Object.entries(I18N).map(([k, d]) => `<option value="${k}">${d._name}</option>`).join('');
@@ -765,6 +903,7 @@ function syncBoxes() {
   $('ivBox').classList.toggle('hide', cfg.mode !== 'iv');
   $('scBox').classList.toggle('hide', cfg.mode !== 'sc');
   $('dvBox').classList.toggle('hide', !cfg.drone);
+  $('contentTitle').textContent = cfg.mode === 'iv' ? t('intervals') : t('scale');
 }
 
 /* ---------- Sequence ---------- */
@@ -824,6 +963,7 @@ function advance() {
   $('staffWrap').className = '';
   if (cfg.viz !== 'always') showViz(false);
   drawStaff();
+  if (running && cfg.playEach) setTimeout(() => running && target && playTone(hz(target.m), 1.0), 150);
 }
 
 /* ---------- Staff (VexFlow) ---------- */
@@ -833,10 +973,11 @@ const ACC = { '-2': 'bb', '-1': 'b', '1': '#', '2': '##' };
 function drawStaff() {
   const el = $('staff'); if (!el) return; el.innerHTML = '';
   if (!VF) { el.textContent = t('errVex'); return; }
-  const v = V(), w = Math.max(280, el.clientWidth), s = w < 480 ? 1.25 : 1.6;
-  const r = new VF.Renderer(el, VF.Renderer.Backends.SVG); r.resize(w, 125 * s);
+  const v = V(), w = Math.max(260, el.clientWidth), h = Math.max(90, el.clientHeight || 160);
+  const s = Math.max(0.75, Math.min(w < 480 ? 1.3 : 1.7, h / 122));
+  const r = new VF.Renderer(el, VF.Renderer.Backends.SVG); r.resize(w, h);
   const ctx = r.getContext(); ctx.scale(s, s);
-  const st = new VF.Stave(4, 10, w / s - 10); st.addClef(v.clef, 'default', v.ann); st.setContext(ctx).draw();
+  const st = new VF.Stave(4, Math.max(0, (h / s - 100) / 2), w / s - 10); st.addClef(v.clef, 'default', v.ann); st.setContext(ctx).draw();
   const ns = [];
   const make = (n, col) => {
     const sn = new VF.StaveNote({ keys: ['cdefgab'[n.l] + '/' + (n.o + (v.oct || 0))], duration: 'w', clef: v.clef });
@@ -886,7 +1027,7 @@ async function start() {
   await calibrate();
   if (!running) return;
   prev = null; target = null; advance();
-  if (cfg.mode === 'iv') playTone(hz(target.m), 1.0);
+  if (cfg.mode === 'iv' && !cfg.playEach) playTone(hz(target.m), 1.0);
   showViz(cfg.viz === 'always');
   raf = requestAnimationFrame(tick);
 }
@@ -1003,7 +1144,7 @@ function meter() {
 const vc = $('vc'); let vctx = vc.getContext('2d'), VW = 0, VH = 0, vRange = 400;
 const vro = new ResizeObserver(() => { const d = devicePixelRatio || 1; VW = vc.clientWidth; VH = vc.clientHeight; vc.width = VW * d; vc.height = VH * d; vctx.setTransform(d, 0, 0, d, 0, 0); });
 vro.observe(vc);
-function showViz(on) { $('viz').classList.toggle('show', !!on); }
+function showViz(on) { const was = $('viz').classList.contains('show'); $('viz').classList.toggle('show', !!on); $('v-trainer').classList.toggle('vizon', !!on); if (was !== !!on) requestAnimationFrame(drawStaff); }
 function drawViz(now) {
   const g = vctx, W = VW, H = VH; if (!W || !target) return;
   g.clearRect(0, 0, W, H);
@@ -1086,6 +1227,7 @@ function refreshTexts() {
   buildSetup();
   if (target) showTarget(); else $('tSub').textContent = t('chooseVoice');
   if (!running) { $('sung').textContent = t('micOff'); $('status').textContent = ''; }
+  if ($('settings').open) $('setHead').textContent = scope === 'ex' ? t('exSettings') : t('setTitle');
   drawStaff();
 }
 $('lang').onchange = () => { lang = ui.lang = $('lang').value; save(UKEY, ui); refreshTexts(); };
@@ -1095,16 +1237,30 @@ $('play').onclick = () => running ? stop() : start();
 $('listen').onclick = () => target && playTone(hz(target.m), 1.2);
 $('skip').onclick = () => { if (running) { stats.streak = 0; updStats(); advance(); } };
 $('helpBtn').onclick = () => $('help').showModal();
-$('setBtn').onclick = () => $('settings').showModal();
+let scope = 'all';
+function openSettings(sc) { scope = sc; $('settings').dataset.scope = sc; $('setHead').textContent = sc === 'ex' ? t('exSettings') : t('setTitle'); $('settings').showModal(); }
+$('setBtn').onclick = () => openSettings('all');
+$('exBtn').onclick = () => openSettings('ex');
+/* ---------- Views (hash routing) ---------- */
+function route() {
+  const v = location.hash === '#trainer' ? 'trainer' : 'home';
+  $('v-home').hidden = v !== 'home'; $('v-trainer').hidden = v !== 'trainer';
+  document.body.dataset.view = v;
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
+  if (v !== 'trainer' && running) stop();
+  if (v === 'trainer') requestAnimationFrame(drawStaff);
+}
+addEventListener('hashchange', route);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
-$('uReset').onclick = () => { ui = { ...UDEF, lang: ui.lang }; applyUI(); refreshTexts(); };
+$('uReset').onclick = () => { if (scope === 'all') { ui = { ...UDEF, lang: ui.lang }; applyUI(); } cfg = { ...CDEF }; save(CKEY, cfg); refreshTexts(); restartSeq(); };
 const sro = new ResizeObserver(() => drawStaff()); sro.observe($('staffWrap'));
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
 
-lang = pickLang(); refreshColors(); applyUI(); refreshTexts(); buildScale();
+lang = pickLang(); refreshColors(); applyUI(); refreshTexts(); buildScale(); route();
 window.__app = { get target() { return target; }, get stats() { return stats; }, get gate() { return gate; }, PD, hist, setTarget(m) { target = simple(m); noteState = 'listen'; win.length = 0; latch = null; drawStaff(); } };
 }
+
 </script>
 </body>
 </html>
