@@ -61,6 +61,7 @@ main{flex:1;min-height:0;overflow:auto}
  <nav class="tabs" aria-label="Sections">
   <a href="#home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="tabHome"></span></a>
   <a href="#trainer"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span data-t="tabTrainer"></span></a>
+  <a href="#notate"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span data-t="tabNotate"></span></a>
  </nav>
  <div class="acts">
   <button class="icon" id="helpBtn" data-ta="help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8"/><path d="M12 17.2h.01"/></svg></button>
@@ -95,7 +96,7 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <li><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 4-7 5 5"/></svg></span><span data-t="how3"></span></li>
   </ol>
  </div></div>
- <footer><span>Prototype v0.10.1 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
+ <footer><span>Prototype v0.11 · 2026-12 · <span data-t="privacy"></span></span><span class="fmeta"><span data-t="method"></span> · <span data-t="mt"></span></span></footer>
 </section>
 
 <style>
@@ -164,6 +165,45 @@ footer{padding:12px max(5vw,18px) 14px;color:var(--muted);font-size:.8rem;displa
    <span><span data-t="sBest"></span> <b id="sBest">0</b></span>
   </div>
  </div>
+</section>
+<style>
+#v-notate{height:100%;display:flex;flex-direction:column;gap:8px;padding:12px max(3vw,14px) 12px;max-width:1040px;margin:0 auto}
+.nbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#nTitle{flex:1 1 10rem;min-width:0;min-height:42px;border:0;border-radius:12px;background:var(--sunk);padding:0 12px;font-size:16px;font-weight:700}
+.tempo{display:flex;align-items:center;gap:4px}
+.tempo b{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums;font-size:.92rem}
+.tempo .stp:disabled{opacity:.35;cursor:default}
+#nScore{flex:1 1 0;min-height:120px;overflow:auto;background:var(--sunk);border-radius:20px;color:var(--ink);padding:4px 0}
+#nstaff svg{display:block;margin:0 auto}
+#nEmptyMsg{padding:18px;color:var(--muted);text-align:center}
+.nlive{display:flex;align-items:center;gap:12px;flex:none;min-height:30px;font-variant-numeric:tabular-nums}
+#nLive{font-size:1.35rem;font-weight:800;min-width:3.5em}
+#nState{font-weight:700;color:var(--accent)}
+#nInfo{margin-inline-start:auto;color:var(--muted);font-size:.85rem}
+.beats{display:flex;gap:5px}
+.beats i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.beats i.on{background:var(--accent)}
+.beats i.on.d{background:var(--ok)}
+#nRec.recording{background:var(--bad)}
+.nexp{display:grid;gap:8px}
+.nexp .btn{justify-content:flex-start}
+@media(max-width:560px){#v-notate .ctrl .btn:not(.primary) span{display:none}#v-notate .ctrl .btn:not(.primary){padding:0 14px}}
+</style>
+<section id="v-notate" hidden>
+ <div class="nbar">
+  <input id="nTitle" data-tp="nTitlePh" maxlength="80" autocomplete="off">
+  <div class="tempo" dir="ltr"><button type="button" class="stp" id="nBpmDown" aria-label="−">−</button><b id="nBpm"></b><button type="button" class="stp" id="nBpmUp" aria-label="+">+</button></div>
+  <button class="icon" id="nSetBtn" data-ta="nSet"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+ </div>
+ <div id="nScore"><div id="nstaff" aria-label="Score"></div><p id="nEmptyMsg" data-t="nEmpty"></p></div>
+ <div class="nlive"><span id="nLive">—</span><span class="beats" id="nBeats" aria-hidden="true"></span><span id="nState"></span><span id="nInfo"></span></div>
+ <div class="ctrl">
+  <button class="btn primary" id="nRec"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg><span id="nRecT"></span></button>
+  <button class="btn" id="nUndo" data-ta="undoN"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg><span data-t="undoN"></span></button>
+  <button class="btn" id="nPlay" data-ta="playN"><svg class="i" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span id="nPlayT" data-t="playN"></span></button>
+  <button class="btn" id="nExpBtn" data-ta="nExportTitle"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="exportN"></span></button>
+ </div>
+ <p class="hint" data-t="nHint"></p>
 </section>
 </main>
 
@@ -336,6 +376,27 @@ dialog::backdrop{background:rgb(10 10 20/.4);backdrop-filter:blur(2px)}
   </div>
  </div>
  <div class="df"><button class="link" id="uReset" data-t="reset"></button><button class="btn primary" data-close data-t="done"></button></div>
+</dialog>
+
+<dialog id="nSetDlg">
+ <div class="dh"><h2 data-t="nSet"></h2><button class="x" data-close data-ta="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="db pane">
+  <div class="f"><span class="fl" data-t="meter"></span><div class="seg" id="n-ts" dir="ltr"></div></div>
+  <div class="f"><span class="fl" data-t="rhythm"></span><div class="seg" id="n-grid"></div></div>
+  <div class="f"><span class="fl" data-t="clefL"></span><div class="seg" id="n-clef"></div></div>
+  <div class="f"><span class="fl" data-t="noteNames"></span><div class="seg mini" id="n-acc" dir="ltr"></div></div>
+  <label class="sw"><span data-t="metro"></span><input type="checkbox" role="switch" id="nMetro"></label>
+ </div>
+ <div class="df"><button class="link" id="nClear"></button><button class="btn primary" data-close data-t="done"></button></div>
+</dialog>
+<dialog id="nExpDlg">
+ <div class="dh"><h2 data-t="nExportTitle"></h2><button class="x" data-close data-ta="close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="db nexp">
+  <button class="btn primary" id="nDl"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t="download"></span></button>
+  <button class="btn" id="nCopy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span id="nCopyT" data-t="copyN"></span></button>
+  <button class="btn" id="nShare" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span data-t="shareN"></span></button>
+  <p class="hint" id="nExpInfo"></p>
+ </div>
 </dialog>
 
 <div aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -886,6 +947,23 @@ Object.entries({ en: 'Trainer', pl: 'Trener', es: 'Entrenador', fr: 'Entraîneur
  for (const l in V) { I18N[l].modeTuner = V[l][0]; I18N[l].tunerHint = V[l][1]; }
 })();
 I18N.pl.drone = 'Dźwięk bazowy w tle';
+(() => {
+ const K = ['tabNotate', 'nTitlePh', 'nTempo', 'meter', 'rhythm', 'eighths', 'sixteenths', 'metro', 'clefL', 'guitar', 'treble', 'bassC', 'rec', 'pause', 'resume', 'undoN', 'clearN', 'clearQ', 'playN', 'stopP', 'exportN', 'download', 'copyN', 'copied', 'shareN', 'nHint', 'nCount', 'nInfo', 'nSet', 'tempoLocked', 'nEmpty', 'nExportTitle', 'listeningN'];
+ const V = {
+  en: ['Notate', 'Song title', 'Tempo', 'Time signature', 'Rhythm', 'Eighths', 'Sixteenths', 'Metronome', 'Clef', 'Guitar', 'Treble', 'Bass', 'Record', 'Pause', 'Resume', 'Undo note', 'Clear', 'Sure? Tap again', 'Play', 'Stop', 'MusicXML', 'Download .musicxml', 'Copy MusicXML', 'Copied', 'Share', 'Play single notes (a melody) — chords are not recognised. Space: pause · Backspace: undo.', 'Count-in…', '{n} notes · {b} bars', 'Recording settings', 'Clear the notes to change the tempo', 'Press Record and play single notes.', 'Export', 'Listening…'],
+  pl: ['Zapis', 'Tytuł utworu', 'Tempo', 'Metrum', 'Rytm', 'Ósemki', 'Szesnastki', 'Metronom', 'Klucz', 'Gitara', 'Wiolinowy', 'Basowy', 'Nagrywaj', 'Pauza', 'Wznów', 'Cofnij nutę', 'Wyczyść', 'Na pewno? Stuknij ponownie', 'Odtwórz', 'Stop', 'MusicXML', 'Pobierz .musicxml', 'Kopiuj MusicXML', 'Skopiowano', 'Udostępnij', 'Graj pojedyncze dźwięki (melodię) — akordy nie są rozpoznawane. Spacja: pauza · Backspace: cofnij.', 'Odliczanie…', 'Nuty: {n} · takty: {b}', 'Ustawienia zapisu', 'Wyczyść nuty, aby zmienić tempo', 'Naciśnij Nagrywaj i graj pojedyncze dźwięki.', 'Eksport', 'Słucham…'],
+  es: ['Transcribir', 'Título de la canción', 'Tempo', 'Compás', 'Ritmo', 'Corcheas', 'Semicorcheas', 'Metrónomo', 'Clave', 'Guitarra', 'Sol', 'Fa', 'Grabar', 'Pausa', 'Reanudar', 'Deshacer nota', 'Borrar', '¿Seguro? Toca de nuevo', 'Reproducir', 'Parar', 'MusicXML', 'Descargar .musicxml', 'Copiar MusicXML', 'Copiado', 'Compartir', 'Toca notas sueltas (una melodía): los acordes no se reconocen. Espacio: pausa · Retroceso: deshacer.', 'Cuenta previa…', 'Notas: {n} · compases: {b}', 'Ajustes de grabación', 'Borra las notas para cambiar el tempo', 'Pulsa Grabar y toca notas sueltas.', 'Exportar', 'Escuchando…'],
+  fr: ['Transcrire', 'Titre du morceau', 'Tempo', 'Mesure', 'Rythme', 'Croches', 'Doubles croches', 'Métronome', 'Clé', 'Guitare', 'Sol', 'Fa', 'Enregistrer', 'Pause', 'Reprendre', 'Annuler la note', 'Effacer', 'Sûr ? Touchez encore', 'Lire', 'Arrêter', 'MusicXML', 'Télécharger .musicxml', 'Copier le MusicXML', 'Copié', 'Partager', 'Jouez des notes isolées (une mélodie) : les accords ne sont pas reconnus. Espace : pause · Retour arrière : annuler.', 'Décompte…', 'Notes : {n} · mesures : {b}', 'Réglages d\'enregistrement', 'Effacez les notes pour changer le tempo', 'Appuyez sur Enregistrer et jouez des notes isolées.', 'Exporter', 'J\'écoute…'],
+  pt: ['Transcrever', 'Título da música', 'Andamento', 'Compasso', 'Ritmo', 'Colcheias', 'Semicolcheias', 'Metrônomo', 'Clave', 'Violão', 'Sol', 'Fá', 'Gravar', 'Pausar', 'Retomar', 'Desfazer nota', 'Limpar', 'Certeza? Toque de novo', 'Tocar', 'Parar', 'MusicXML', 'Baixar .musicxml', 'Copiar MusicXML', 'Copiado', 'Compartilhar', 'Toque notas isoladas (uma melodia): acordes não são reconhecidos. Espaço: pausa · Backspace: desfazer.', 'Contagem…', 'Notas: {n} · compassos: {b}', 'Configurações de gravação', 'Limpe as notas para mudar o andamento', 'Toque em Gravar e toque notas isoladas.', 'Exportar', 'Ouvindo…'],
+  id: ['Notasi', 'Judul lagu', 'Tempo', 'Birama', 'Ritme', 'Seperdelapan', 'Seperenam belas', 'Metronom', 'Kunci', 'Gitar', 'Treble', 'Bass', 'Rekam', 'Jeda', 'Lanjutkan', 'Batalkan not', 'Hapus', 'Yakin? Ketuk lagi', 'Putar', 'Berhenti', 'MusicXML', 'Unduh .musicxml', 'Salin MusicXML', 'Disalin', 'Bagikan', 'Mainkan not tunggal (melodi) — akor tidak dikenali. Spasi: jeda · Backspace: batalkan.', 'Hitungan awal…', 'Not: {n} · birama: {b}', 'Pengaturan rekaman', 'Hapus not untuk mengubah tempo', 'Tekan Rekam dan mainkan not tunggal.', 'Ekspor', 'Mendengarkan…'],
+  zh: ['记谱', '曲名', '速度', '拍号', '节奏', '八分音符', '十六分音符', '节拍器', '谱号', '吉他', '高音谱号', '低音谱号', '录制', '暂停', '继续', '撤销音符', '清除', '确定？再点一次', '播放', '停止', 'MusicXML', '下载 .musicxml', '复制 MusicXML', '已复制', '分享', '请弹单音（旋律）——无法识别和弦。空格：暂停 · 退格：撤销。', '预备拍…', '音符：{n} · 小节：{b}', '录制设置', '清除音符后才能更改速度', '点“录制”，然后弹单音。', '导出', '正在聆听…'],
+  hi: ['स्वरलिपि', 'गीत का शीर्षक', 'गति', 'ताल चिह्न', 'लय', 'आठवाँ', 'सोलहवाँ', 'मेट्रोनोम', 'क्लेफ़', 'गिटार', 'ट्रेबल', 'बास', 'रिकॉर्ड', 'रोकें', 'जारी रखें', 'सुर हटाएँ', 'साफ़ करें', 'पक्का? फिर से टैप करें', 'चलाएँ', 'रोकें', 'MusicXML', '.musicxml डाउनलोड करें', 'MusicXML कॉपी करें', 'कॉपी हो गया', 'साझा करें', 'एक-एक सुर (धुन) बजाएँ — कॉर्ड नहीं पहचाने जाते। स्पेस: रोकें · बैकस्पेस: हटाएँ।', 'गिनती…', 'सुर: {n} · माप: {b}', 'रिकॉर्डिंग सेटिंग्स', 'गति बदलने के लिए सुर साफ़ करें', 'रिकॉर्ड दबाएँ और एक-एक सुर बजाएँ।', 'निर्यात', 'सुन रहा है…'],
+  bn: ['স্বরলিপি', 'গানের শিরোনাম', 'লয়', 'তাল চিহ্ন', 'ছন্দ', 'অষ্টমাংশ', 'ষোড়শাংশ', 'মেট্রোনোম', 'ক্লেফ', 'গিটার', 'ট্রেবল', 'বাস', 'রেকর্ড', 'বিরতি', 'আবার শুরু', 'সুর মুছুন', 'সাফ করুন', 'নিশ্চিত? আবার ট্যাপ করুন', 'বাজান', 'থামান', 'MusicXML', '.musicxml ডাউনলোড', 'MusicXML কপি', 'কপি হয়েছে', 'শেয়ার', 'একক সুর (সুরলহরী) বাজান — কর্ড চেনা যায় না। স্পেস: বিরতি · ব্যাকস্পেস: মুছুন।', 'গণনা…', 'সুর: {n} · মাত্রা: {b}', 'রেকর্ডিং সেটিংস', 'লয় বদলাতে সুরগুলো সাফ করুন', 'রেকর্ড চেপে একক সুর বাজান।', 'রপ্তানি', 'শুনছি…'],
+  ar: ['التدوين', 'عنوان المقطوعة', 'السرعة', 'الميزان', 'الإيقاع', 'ثُمنيات', 'نصف ثُمنيات', 'المترونوم', 'المفتاح', 'غيتار', 'مفتاح صول', 'مفتاح فا', 'تسجيل', 'إيقاف مؤقت', 'استئناف', 'تراجع عن نغمة', 'مسح', 'متأكد؟ اضغط مجددًا', 'تشغيل', 'إيقاف', 'MusicXML', 'تنزيل ‎.musicxml', 'نسخ MusicXML', 'تم النسخ', 'مشاركة', 'اعزف نغمات منفردة (لحنًا) — لا يتعرّف التطبيق على الكوردات. المسافة: إيقاف مؤقت · Backspace: تراجع.', 'العدّ التمهيدي…', 'النغمات: {n} · المازورات: {b}', 'إعدادات التسجيل', 'امسح النغمات لتغيير السرعة', 'اضغط تسجيل واعزف نغمات منفردة.', 'تصدير', 'أستمع…'],
+  ur: ['نوٹیشن', 'گیت کا عنوان', 'رفتار', 'تال کا نشان', 'لے', 'آٹھواں', 'سولہواں', 'میٹرونوم', 'کلیف', 'گٹار', 'ٹریبل', 'باس', 'ریکارڈ', 'وقفہ', 'جاری رکھیں', 'سُر واپس لیں', 'صاف کریں', 'یقین ہے؟ دوبارہ ٹیپ کریں', 'چلائیں', 'روکیں', 'MusicXML', '‎.musicxml ڈاؤن لوڈ کریں', 'MusicXML کاپی کریں', 'کاپی ہو گیا', 'شیئر کریں', 'ایک ایک سُر (دھن) بجائیں — کورڈز نہیں پہچانے جاتے۔ اسپیس: وقفہ · بیک اسپیس: واپس۔', 'گنتی…', 'سُر: {n} · بار: {b}', 'ریکارڈنگ کی ترتیبات', 'رفتار بدلنے کے لیے سُر صاف کریں', 'ریکارڈ دبائیں اور ایک ایک سُر بجائیں۔', 'برآمد', 'سن رہی ہے…']
+ };
+ for (const l in V) { if (V[l].length !== K.length) throw new Error('i18n length ' + l); K.forEach((k, i) => I18N[l][k] = V[l][i]); }
+})();
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow-bravura.js"></script>
@@ -1486,6 +1564,8 @@ function refreshTexts() {
   root.lang = lang; root.dir = RTL.includes(lang) ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   document.querySelectorAll('[data-ta]').forEach(e => e.setAttribute('aria-label', t(e.dataset.ta)));
+  document.querySelectorAll('[data-tp]').forEach(e => e.setAttribute('placeholder', t(e.dataset.tp)));
+  if (typeof nSync === 'function') { nBuildSet(); nSync(); if (document.body.dataset.view === 'notate') nDraw(); }
   $('helpList').innerHTML = t('helpList').map(x => `<li>${esc(x)}</li>`).join('');
   $('play').textContent = running ? t('stop') : t('start');
   buildSetup();
@@ -1595,14 +1675,348 @@ $('resetBtn').onclick = () => {
   if (running) (cfg.mode === 'tuner' ? tunerStart() : cfg.mode === 'range' ? rangeStart() : advance()); else { noteState = 'idle'; $('staffWrap').className = ''; $('tName').textContent = '—'; $('tSub').textContent = t('pressStart'); drawStaff(); }
   setStatus(t('resetDone'), '');
 };
+/* ---------- Notate tab: record single notes from the microphone, quantise them to a rhythm grid,
+   show them on the staff and export MusicXML (for songbooks and notation apps) ---------- */
+const NKEY = 'proto:interwaly:notate';
+const NDEF = { title: '', bpm: 80, ts: '4/4', grid: 8, metro: true, clef: 'guitar', acc: '#' };
+let ncfg = load(NKEY, NDEF);
+let nNotes = []; try { nNotes = JSON.parse(localStorage.getItem(NKEY + ':notes') || '[]'); } catch {}
+let nState = 'idle'; /* idle | count | rec | paused */
+let nStream = null, nAn = null, nBuf = null, nGate = 0.01, nRaf = 0, nLastA = 0;
+let nT0 = 0, nT0Set = false, nPausedTotal = 0, nCountEnd = 0, nSnap = false;
+let nAct = null, nCand = null, nLastV = 0, nPrevRms = 0, nClicks = [], nRms = [];
+const nSave = () => { save(NKEY, ncfg); try { localStorage.setItem(NKEY + ':notes', JSON.stringify(nNotes)); } catch {} };
+const nBeatMs = () => 60000 / ncfg.bpm, nUnitMs = () => nBeatMs() / 4;
+const nTsParts = () => ncfg.ts.split('/').map(Number);
+const nBarU = () => { const [b, u] = nTsParts(); return b * 16 / u; };
+const SHARP = [[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]];
+const FLAT = [[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+function nSpell(m) { const [l, a] = (ncfg.acc === 'b' ? FLAT : SHARP)[((m % 12) + 12) % 12]; return mk(l, a, Math.floor((m - a) / 12) - 1); }
+function nClef() {
+  if (ncfg.clef === 'guitar') return { clef: 'treble', oct: 1, ann: '8vb' };
+  if (ncfg.clef === 'treble') return { clef: 'treble', oct: 0 };
+  if (ncfg.clef === 'bass') return { clef: 'bass', oct: 0 };
+  const ms = nNotes.map(n => n.m).sort((a, b) => a - b);
+  return clefFor(ms.length ? ms[ms.length >> 1] : 60);
+}
+/* raw notes (ms on the recording timeline) -> sequence of notes and rests in 16th units */
+function nSeq() {
+  const step = ncfg.grid === 8 ? 2 : 1, u = nUnitMs(), q = t => Math.max(0, Math.round(t / u / step) * step);
+  const ns = nNotes.map(n => ({ m: n.m, a: q(n.s), b: q(n.e) })), out = [];
+  for (let i = 0; i < ns.length; i++) { if (i && ns[i].a <= ns[i - 1].a) ns[i].a = ns[i - 1].a + step; }
+  for (let i = 0; i < ns.length; i++) {
+    const n = ns[i], nx = ns[i + 1];
+    if (n.b <= n.a) n.b = n.a + step;
+    /* a plucked note fades out: count silence as a rest only when it lasts at least a beat, otherwise hold the note */
+    if (nx) { if (n.b > nx.a || nx.a - n.b < Math.max(step, 4)) n.b = nx.a; }
+  }
+  let pos = 0;
+  for (const n of ns) { if (n.a > pos) out.push({ m: null, len: n.a - pos }); out.push({ m: n.m, len: n.b - n.a }); pos = n.b; }
+  return out;
+}
+function nMeasures() {
+  const bar = nBarU(), ms = [[]]; let fill = 0;
+  for (const it of nSeq()) {
+    let len = it.len, first = true;
+    while (len > 0) {
+      const take = Math.min(bar - fill, len);
+      ms[ms.length - 1].push({ m: it.m, len: take, tieStart: it.m !== null && len > take, tieEnd: it.m !== null && !first });
+      len -= take; fill += take; first = false;
+      if (fill === bar) { ms.push([]); fill = 0; }
+    }
+  }
+  if (!ms[ms.length - 1].length && ms.length > 1) ms.pop();
+  const last = ms[ms.length - 1], used = last.reduce((a, b) => a + b.len, 0);
+  if (used && used < bar) last.push({ m: null, len: bar - used, pad: true });
+  return { ms, bar };
+}
+const NDUR = [[16, 'w', 0], [12, 'h', 1], [8, 'h', 0], [6, 'q', 1], [4, 'q', 0], [3, '8', 1], [2, '8', 0], [1, '16', 0]];
+function nAtoms(meas) {
+  const out = [];
+  for (const it of meas) {
+    let l = it.len; const ps = [];
+    while (l > 0) { const d = NDUR.find(x => x[0] <= l); ps.push(d); l -= d[0]; }
+    ps.forEach((p, i) => out.push({ m: it.m, u: p[0], type: p[1], dots: p[2],
+      tieNext: it.m !== null && (i < ps.length - 1 || it.tieStart), tiePrev: it.m !== null && (i > 0 || it.tieEnd) }));
+  }
+  return out;
+}
+/* accidentals within a bar: show a sign when the alteration differs from what the bar has so far */
+function nAccFor(state, n) { const k = n.l + ':' + n.o, cur = state[k] ?? 0; if (n.a === cur) return null; state[k] = n.a; return n.a === 0 ? 'n' : ACC[n.a]; }
+
+function nDraw() {
+  const el = $('nstaff'); if (!el || !VF) return;
+  el.innerHTML = ''; $('nEmptyMsg').hidden = nNotes.length > 0 || nState !== 'idle';
+  const { ms, bar } = nMeasures(), cl = nClef(), w = Math.max(280, $('nScore').clientWidth - 8);
+  const s = w < 480 ? 0.92 : 1.1, W = w / s - 10, clefW = 62, perRow = Math.max(1, Math.floor((W - clefW) / 168)), rowH = 118;
+  const rows = Math.ceil(ms.length / perRow);
+  const r = new VF.Renderer(el, VF.Renderer.Backends.SVG); r.resize(w, rows * rowH * s + 14);
+  const ctx = r.getContext(); ctx.scale(s, s);
+  const mw = (W - clefW) / perRow; let pend = null;
+  ms.forEach((meas, i) => {
+    const row = Math.floor(i / perRow), col = i % perRow, x = 5 + (col ? clefW + col * mw : 0), width = mw + (col ? 0 : clefW);
+    const st = new VF.Stave(x, row * rowH + 8, width);
+    if (!col) st.addClef(cl.clef, 'default', cl.ann);
+    if (!i) st.addTimeSignature(ncfg.ts);
+    st.setContext(ctx).draw();
+    const at = nAtoms(meas); if (!at.length) { pend = null; return; }
+    const accState = {};
+    const notes = at.map(a => {
+      const n = a.m === null ? null : nSpell(a.m);
+      const key = n ? 'cdefgab'[n.l] + '/' + (n.o + (cl.oct || 0)) : (cl.clef === 'bass' ? 'd/3' : 'b/4');
+      const sn = new VF.StaveNote({ keys: [key], duration: a.type + (a.dots ? 'd' : '') + (n ? '' : 'r'), clef: cl.clef });
+      if (a.dots) VF.Dot.buildAndAttach([sn], { all: true });
+      if (n) { const ac2 = nAccFor(accState, n); if (ac2) sn.addModifier(new VF.Accidental(ac2), 0); }
+      return sn;
+    });
+    const voice = new VF.Voice({ num_beats: bar, beat_value: 16 }).setStrict(false); voice.addTickables(notes);
+    let beams = []; try { beams = VF.Beam.generateBeams(notes); } catch {}
+    new VF.Formatter().joinVoices([voice]).format([voice], Math.max(60, width - (col ? 24 : clefW + (i ? 10 : 36))));
+    voice.draw(ctx, st); beams.forEach(b => b.setContext(ctx).draw());
+    const tie = (a, b) => { try { new VF.StaveTie({ first_note: a, last_note: b, first_indices: [0], last_indices: [0] }).setContext(ctx).draw(); } catch {} };
+    if (pend && at[0].tiePrev) { if (col) tie(pend, notes[0]); else { tie(pend, null); tie(null, notes[0]); } }
+    pend = null;
+    at.forEach((a, k) => { if (a.tieNext) { if (k + 1 < notes.length) tie(notes[k], notes[k + 1]); else pend = notes[k]; } });
+  });
+  el.querySelectorAll('[fill="#000"],[fill="black"],[fill="#000000"]').forEach(e => e.setAttribute('fill', 'currentColor'));
+  el.querySelectorAll('[stroke="#000"],[stroke="black"],[stroke="#000000"],[stroke="#999999"],[stroke="#444"],[stroke="#444444"]').forEach(e => e.setAttribute('stroke', 'currentColor'));
+  const sc = $('nScore'); if (nState === 'rec' || nState === 'count') sc.scrollTop = sc.scrollHeight;
+  $('nInfo').textContent = nNotes.length ? t('nInfo', { n: nNotes.length, b: ms.length }) : '';
+}
+
+/* MusicXML 4.0 (partwise, one part, divisions = 4 per quarter so a 16th lasts 1) */
+const xesc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+function nXML() {
+  const { ms, bar } = nMeasures(), [bt, bu] = nTsParts(), cl = nClef(), guitar = ncfg.clef === 'guitar';
+  const TYPE = { w: 'whole', h: 'half', q: 'quarter', '8': 'eighth', '16': '16th' }, ACCX = { '#': 'sharp', b: 'flat', n: 'natural', '##': 'double-sharp', bb: 'flat-flat' };
+  const title = ncfg.title.trim() || (t('tabNotate') + ' ' + new Date().toISOString().slice(0, 10)), d = new Date(), date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let x = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0">\n';
+  x += `  <work><work-title>${xesc(title)}</work-title></work>\n  <identification><encoding><software>Interval Trainer</software><encoding-date>${date}</encoding-date></encoding></identification>\n`;
+  x += `  <part-list><score-part id="P1"><part-name>${guitar ? 'Guitar' : 'Voice'}</part-name></score-part></part-list>\n  <part id="P1">\n`;
+  ms.forEach((meas, i) => {
+    x += `    <measure number="${i + 1}">\n`;
+    if (!i) {
+      x += `      <attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>${bt}</beats><beat-type>${bu}</beat-type></time>`;
+      x += `<clef><sign>${cl.clef === 'bass' ? 'F' : 'G'}</sign><line>${cl.clef === 'bass' ? 4 : 2}</line>${cl.oct ? '<clef-octave-change>-1</clef-octave-change>' : ''}</clef></attributes>\n`;
+      x += `      <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${ncfg.bpm}</per-minute></metronome></direction-type><sound tempo="${ncfg.bpm}"/></direction>\n`;
+    }
+    const at = nAtoms(meas), accState = {};
+    if (!at.length) x += `      <note><rest measure="yes"/><duration>${bar}</duration><voice>1</voice></note>\n`;
+    for (const a of at) {
+      const dot = a.dots ? '<dot/>' : '';
+      if (a.m === null) { x += `      <note><rest/><duration>${a.u}</duration><voice>1</voice><type>${TYPE[a.type]}</type>${dot}</note>\n`; continue; }
+      const n = nSpell(a.m), acc = nAccFor(accState, n);
+      const ties = (a.tiePrev ? '<tie type="stop"/>' : '') + (a.tieNext ? '<tie type="start"/>' : '');
+      const tied = (a.tiePrev ? '<tied type="stop"/>' : '') + (a.tieNext ? '<tied type="start"/>' : '');
+      x += `      <note><pitch><step>${'CDEFGAB'[n.l]}</step>${n.a ? `<alter>${n.a}</alter>` : ''}<octave>${n.o}</octave></pitch><duration>${a.u}</duration>${ties}<voice>1</voice><type>${TYPE[a.type]}</type>${dot}${acc ? `<accidental>${ACCX[acc]}</accidental>` : ''}${tied ? `<notations>${tied}</notations>` : ''}</note>\n`;
+    }
+    if (i === ms.length - 1) x += '      <barline location="right"><bar-style>light-heavy</bar-style></barline>\n';
+    x += '    </measure>\n';
+  });
+  return x + '  </part>\n</score-partwise>\n';
+}
+const nFileName = () => (ncfg.title.trim() || 'melody').replace(/[^\p{L}\p{N} _-]+/gu, '').trim().replace(/\s+/g, ' ').slice(0, 60) + '.musicxml';
+
+/* metronome: clicks scheduled on the audio clock; the first bar after Record is a count-in */
+let mTimer = 0, mNext = 0, mBeat = 0;
+function nClickAt(time, strong) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = strong ? 1760 : 1175; g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(strong ? 0.3 : 0.2, time + 0.003); g.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+  o.connect(g); g.connect(ac.destination); o.start(time); o.stop(time + 0.06);
+}
+function nMetroSched() {
+  const [bt, bu] = nTsParts(), per = (bu === 8 ? nBeatMs() / 2 : nBeatMs() * 4 / bu) / 1000, perBar = bt, off = performance.now() - ac.currentTime * 1000;
+  while (mNext < ac.currentTime + 0.12) {
+    const k = mBeat % perBar, strong = k === 0;
+    nClickAt(mNext, strong); const at = mNext * 1000 + off; nClicks.push(at); if (nClicks.length > 16) nClicks.shift();
+    setTimeout(() => nBeatDot(k), Math.max(0, at - performance.now()));
+    mNext += per; mBeat++;
+  }
+}
+function nMetroStart(time) { nMetroStop(); mNext = time; mBeat = 0; nMetroSched(); mTimer = setInterval(nMetroSched, 25); }
+function nMetroStop() { clearInterval(mTimer); mTimer = 0; nBeatDot(-1); }
+function nBeatDot(k) { const [bt] = nTsParts(), el = $('nBeats'); if (el.children.length !== bt) el.innerHTML = '<i></i>'.repeat(bt); [...el.children].forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('d', i === k && i === 0); }); }
+const nNearClick = now => nClicks.some(c => Math.abs(now - c) < 60);
+
+const MIC_OPTS = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
+async function nMicOn() {
+  if (nStream) return true;
+  if (!window.isSecureContext) { $('nState').textContent = t('errHttps'); return false; }
+  if (!navigator.mediaDevices?.getUserMedia) { $('nState').textContent = t('errNoMic'); return false; }
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
+    nStream = await navigator.mediaDevices.getUserMedia(MIC_OPTS);
+  } catch (e) { $('nState').textContent = e.name === 'NotAllowedError' ? t('errDenied') : t('errMic', { e: e.name }); return false; }
+  const src = ac.createMediaStreamSource(nStream), hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 60;
+  nAn = ac.createAnalyser(); nAn.fftSize = 2048; src.connect(hp); hp.connect(nAn); nBuf = new Float32Array(nAn.fftSize);
+  /* short noise measurement for the detection threshold */
+  $('nState').textContent = t('calib');
+  const vals = [], t0 = performance.now();
+  while (performance.now() - t0 < 600) { await new Promise(r => requestAnimationFrame(r)); nAn.getFloatTimeDomainData(nBuf); let q = 0; for (const v of nBuf) q += v * v; vals.push(Math.sqrt(q / nBuf.length)); }
+  vals.sort((a, b) => a - b); nGate = Math.min(0.05, Math.max(0.006, (vals[Math.floor(vals.length * 0.8)] || 0) * 2.5));
+  cancelAnimationFrame(nRaf); nRaf = requestAnimationFrame(nTick);
+  return true;
+}
+function nMicOff() { cancelAnimationFrame(nRaf); nStream?.getTracks().forEach(x => x.stop()); nStream = null; nAn = null; }
+
+const nTl = perf => perf - nT0 - nPausedTotal;
+function nOnset(n, perf) {
+  if (!nT0Set) { nT0 = perf; nPausedTotal = 0; nT0Set = true; }
+  if (nSnap) { const last = nNotes.length ? nNotes[nNotes.length - 1].e : 0; nPausedTotal = perf - nT0 - last; nSnap = false; }
+  nAct = { m: n, s: Math.max(0, nTl(perf)), sPerf: perf };
+}
+function nEnd(perf) {
+  if (!nAct) return;
+  const e = nTl(perf);
+  /* drop blips shorter than ~90 ms (the attack of the next string often reads as the old pitch for a frame) */
+  if (e - nAct.s < 90) { nAct = null; return; }
+  nNotes.push({ m: nAct.m, s: nAct.s, e }); nAct = null;
+  nSave(); nDraw(); nSync();
+}
+function nTick(now) {
+  nRaf = requestAnimationFrame(nTick);
+  if (!nAn || now - nLastA < 24) return; nLastA = now;
+  nAn.getFloatTimeDomainData(nBuf);
+  const r = PD.detect(nBuf, ac.sampleRate, nGate, 60, 1400), m = r ? mOf(r.f) : null;
+  $('nLive').textContent = r ? label(nSpell(Math.round(m))) : '—';
+  if (nState === 'count') { if (now >= nCountEnd - nUnitMs() / 2) { nState = 'rec'; nSync(); } else return; }
+  if (nState !== 'rec') return;
+  if (r) {
+    const n = Math.round(m); nLastV = now;
+    if (!nCand || nCand.n !== n) nCand = { n, since: now };
+    const stable = now - nCand.since;
+    if (!nAct) { if (stable >= 60) nOnset(n, nCand.since); }
+    else if (nCand.n !== nAct.m && stable >= 70) { const at = nCand.since; nEnd(at); nOnset(n, at); }
+    /* same pitch struck again: loudness jumps well above its quietest level of the last ~100 ms */
+    else if (nCand.n === nAct.m && nRms.length >= 3 && r.rms > 1.6 * Math.min(...nRms) && r.rms > nGate * 3 && now - nAct.sPerf > 150 && !nNearClick(now)) { nEnd(now); nOnset(n, now); nCand = { n, since: now }; nRms = []; }
+    nRms.push(r.rms); if (nRms.length > 4) nRms.shift(); nPrevRms = r.rms;
+  } else { nPrevRms = 0; nCand = null; if (nAct && now - nLastV > 120) { nEnd(nLastV); nRms = []; } }
+}
+async function nRecord() {
+  if (nState === 'rec' || nState === 'count') return nPause();
+  nPlayStop();
+  if (!(await nMicOn())) return;
+  const barMs = nBarU() * nUnitMs();
+  if (ncfg.metro) {
+    const last = nNotes.length ? nNotes[nNotes.length - 1].e : 0, target = nNotes.length ? Math.ceil((last - 1) / barMs) * barMs : 0;
+    const p1 = performance.now() + 200 + barMs;
+    if (!nT0Set) { nT0 = p1 - target; nPausedTotal = 0; nT0Set = true; } else nPausedTotal = p1 - nT0 - target;
+    nCountEnd = p1; nState = 'count'; nMetroStart(ac.currentTime + 0.2);
+  } else {
+    nState = 'rec';
+    if (nNotes.length) { if (!nT0Set) { nT0 = performance.now(); nPausedTotal = 0; nT0Set = true; } nSnap = true; } else nT0Set = false;
+  }
+  nCand = null; nSync(); nDraw();
+}
+function nPause() {
+  if (nAct) nEnd(performance.now());
+  nMetroStop(); nState = nNotes.length ? 'paused' : 'idle'; nSync(); nDraw();
+}
+function nUndo() {
+  if (nAct) { nAct = null; nCand = null; }
+  else nNotes.pop();
+  if (!ncfg.metro && (nState === 'rec')) nSnap = true;
+  if (!nNotes.length && nState === 'paused') nState = 'idle';
+  nSave(); nDraw(); nSync();
+}
+function nStop() { if (nState === 'rec' || nState === 'count') nPause(); nPlayStop(); nMicOff(); }
+function nSync() {
+  const rec = nState === 'rec' || nState === 'count';
+  $('nRecT').textContent = rec ? t('pause') : nNotes.length ? t('resume') : t('rec');
+  $('nRec').classList.toggle('recording', rec);
+  $('nState').textContent = nState === 'count' ? t('nCount') : nState === 'rec' ? t('listeningN') : '';
+  $('nUndo').disabled = !nNotes.length && !nAct;
+  $('nExpBtn').disabled = !nNotes.length; $('nPlay').disabled = !nNotes.length || rec;
+  const lock = nNotes.length > 0; $('nBpmDown').disabled = $('nBpmUp').disabled = lock;
+  $('nBpmDown').title = $('nBpmUp').title = lock ? t('tempoLocked') : '';
+  $('nBpm').textContent = ncfg.bpm + ' BPM';
+  $('nEmptyMsg').hidden = nNotes.length > 0 || nState !== 'idle';
+}
+/* playback of the quantised melody */
+let nPlayG = null, nPlayTimer = 0;
+function nPlay() {
+  if (nPlayG) return nPlayStop();
+  if (!nNotes.length) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+  if (!wave) wave = ac.createPeriodicWave(new Float32Array([0, 0, 0, 0, 0, 0]), new Float32Array([0, 1, 0.45, 0.25, 0.12, 0.06]));
+  const g = ac.createGain(); g.connect(ac.destination); nPlayG = g;
+  const u = nUnitMs() / 1000, t0 = ac.currentTime + 0.1; let pos = 0, held = null;
+  for (const meas of nMeasures().ms) for (const a of nAtoms(meas)) {
+    if (a.m !== null) { if (a.tiePrev && held) held.len += a.u; else { held = { m: a.m, at: pos, len: a.u }; nTone(g, t0 + held.at * u, held); } }
+    pos += a.u;
+  }
+  $('nPlayT').textContent = t('stopP');
+  nPlayTimer = setTimeout(nPlayStop, (pos * u + 0.4) * 1000);
+}
+function nTone(dest, time, h) {
+  /* length is read when the oscillator is scheduled lazily so tied notes add up */
+  setTimeout(() => {
+    if (!nPlayG) return;
+    const d = h.len * nUnitMs() / 1000 * 0.95, o = ac.createOscillator(), g = ac.createGain(), when = Math.max(time, ac.currentTime);
+    o.setPeriodicWave(wave); o.frequency.value = hz(h.m);
+    g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(0.25, when + 0.01); g.gain.exponentialRampToValueAtTime(0.02, when + Math.max(0.08, d));
+    o.connect(g); g.connect(dest); o.start(when); o.stop(when + d + 0.05);
+  }, Math.max(0, (time - ac.currentTime) * 1000 - 150));
+}
+function nPlayStop() { clearTimeout(nPlayTimer); if (nPlayG) { try { nPlayG.disconnect(); } catch {} nPlayG = null; } $('nPlayT').textContent = t('playN'); }
+
+/* settings and export UI */
+function nBuildSet() {
+  seg('n-ts', [['4/4', '4/4'], ['3/4', '3/4'], ['2/4', '2/4'], ['6/8', '6/8']], ncfg, 'ts', () => { nSave(); nDraw(); nBeatDot(-1); });
+  seg('n-grid', [['8', t('eighths')], ['16', t('sixteenths')]], ncfg, 'grid', () => { ncfg.grid = Number(ncfg.grid); nSave(); nDraw(); });
+  seg('n-clef', [['guitar', t('guitar'), '𝄠'], ['treble', t('treble')], ['bass', t('bassC')], ['auto', t('auto')]], ncfg, 'clef', () => { nSave(); nDraw(); });
+  seg('n-acc', [['#', '♯'], ['b', '♭']], ncfg, 'acc', () => { nSave(); nDraw(); });
+  $('nMetro').checked = ncfg.metro; $('nMetro').onchange = () => { ncfg.metro = $('nMetro').checked; nSave(); if (!ncfg.metro) nMetroStop(); };
+  $('nTitle').value = ncfg.title;
+  $('nClear').textContent = t('clearN');
+}
+$('nTitle').oninput = () => { ncfg.title = $('nTitle').value; nSave(); };
+$('nBpmDown').onclick = () => { ncfg.bpm = Math.max(40, ncfg.bpm - 4); nSave(); nSync(); };
+$('nBpmUp').onclick = () => { ncfg.bpm = Math.min(220, ncfg.bpm + 4); nSave(); nSync(); };
+$('nRec').onclick = nRecord;
+$('nUndo').onclick = nUndo;
+$('nPlay').onclick = nPlay;
+$('nSetBtn').onclick = () => { nBuildSet(); $('nSetDlg').showModal(); };
+let nClearArm = 0;
+$('nClear').onclick = () => {
+  if (!nClearArm) { $('nClear').textContent = t('clearQ'); nClearArm = setTimeout(() => { nClearArm = 0; $('nClear').textContent = t('clearN'); }, 3000); return; }
+  clearTimeout(nClearArm); nClearArm = 0; if (nState === 'rec' || nState === 'count') nPause();
+  nNotes = []; nAct = null; nT0Set = false; nState = 'idle'; nSave(); nDraw(); nSync(); $('nClear').textContent = t('clearN');
+};
+$('nExpBtn').onclick = () => {
+  if (nState === 'rec' || nState === 'count') nPause();
+  $('nShare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.musicxml', { type: 'application/vnd.recordare.musicxml+xml' })] }));
+  $('nExpInfo').textContent = nFileName() + ' · ' + t('nInfo', { n: nNotes.length, b: nMeasures().ms.length });
+  $('nExpDlg').showModal();
+};
+$('nDl').onclick = () => {
+  const blob = new Blob([nXML()], { type: 'application/vnd.recordare.musicxml+xml' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nFileName(); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+$('nCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(nXML()); $('nCopyT').textContent = t('copied'); setTimeout(() => $('nCopyT').textContent = t('copyN'), 2000); } catch {}
+};
+$('nShare').onclick = async () => {
+  try { await navigator.share({ files: [new File([nXML()], nFileName(), { type: 'application/vnd.recordare.musicxml+xml' })], title: ncfg.title || nFileName() }); } catch {}
+};
+document.addEventListener('keydown', e => {
+  if (document.body.dataset.view !== 'notate' || document.querySelector('dialog[open]') || e.target.matches('input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); nRecord(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); nUndo(); }
+});
+new ResizeObserver(() => { if (document.body.dataset.view === 'notate') nDraw(); }).observe($('nScore'));
+
 /* ---------- Views (hash routing) ---------- */
 function route() {
-  const v = location.hash === '#trainer' ? 'trainer' : 'home';
-  $('v-home').hidden = v !== 'home'; $('v-trainer').hidden = v !== 'trainer';
+  const v = location.hash === '#trainer' ? 'trainer' : location.hash === '#notate' ? 'notate' : 'home';
+  $('v-home').hidden = v !== 'home'; $('v-trainer').hidden = v !== 'trainer'; $('v-notate').hidden = v !== 'notate';
   document.body.dataset.view = v;
   document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
   if (v !== 'trainer' && running) stop();
+  if (v !== 'notate') nStop();
   if (v === 'trainer') requestAnimationFrame(drawStaff);
+  if (v === 'notate') { nSync(); requestAnimationFrame(nDraw); }
 }
 addEventListener('hashchange', route);
 $('settings').addEventListener('cancel', e => { if (ddList) { e.preventDefault(); closeList(true); } });
@@ -1610,7 +2024,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 $('uReset').onclick = () => { if (scope === 'app') { ui = { ...UDEF, lang: ui.lang }; applyUI(); refreshTexts(); } else { cfg = { ...CDEF }; save(CKEY, cfg); refreshTexts(); restartSeq(); } };
 const sro = new ResizeObserver(() => drawStaff()); sro.observe($('staffWrap'));
-document.addEventListener('visibilitychange', () => { if (document.hidden && running) stop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) stop(); nStop(); } });
 
 lang = pickLang(); refreshColors(); applyUI(); refreshTexts(); buildScale(); route();
 window.__app = { get target() { return target; }, get stats() { return stats; }, get gate() { return gate; }, PD, hist, setTarget(m) { target = simple(m); noteState = 'listen'; win.length = 0; latch = null; drawStaff(); } };

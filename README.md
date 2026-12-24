@@ -10,3 +10,6 @@ Sing or play intervals and scales in your browser (voice or instrument, e.g. pia
 - Audio is analysed only in the browser; nothing is uploaded
 
 Open: https://janbur.github.io/interval-trainer/ (Chrome or Safari, over https, so the microphone works). Prototype.
+
+## Notate (v0.11)
+Record a single-note melody (e.g. guitar), see it quantised on a staff, pause / undo notes, play it back and export MusicXML (for MuseScore, songbooks etc.). Chords are not recognised.
